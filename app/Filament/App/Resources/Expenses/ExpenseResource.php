@@ -29,6 +29,8 @@ class ExpenseResource extends Resource
 
     protected static ?string $pluralModelLabel = 'dépenses';
 
+    protected static ?string $navigationLabel = 'Dépenses';
+
     protected static string|UnitEnum|null $navigationGroup = 'Budget';
 
     protected static ?int $navigationSort = 2;

@@ -30,7 +30,9 @@ class BeneficiaryResource extends Resource
 
     protected static ?string $pluralModelLabel = 'bénéficiaires';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Suivi-évaluation';
+    protected static ?string $navigationLabel = 'Bénéficiaires';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Projets';
 
     protected static ?int $navigationSort = 4;
 

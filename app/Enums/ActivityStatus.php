@@ -19,8 +19,8 @@ enum ActivityStatus: string implements HasColor, HasLabel
     public function label(): string
     {
         return match ($this) {
-            self::Planifiee => 'Planifiée',
-            self::Realisee => 'Réalisée',
+            self::Planifiee => 'Prévue',
+            self::Realisee => 'Faite',
             self::Annulee => 'Annulée',
         };
     }

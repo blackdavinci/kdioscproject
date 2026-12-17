@@ -27,13 +27,13 @@ class ProjectGantt extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBarSquare;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Projets';
+    protected static string|UnitEnum|null $navigationGroup = 'Activités';
 
     protected static ?string $navigationLabel = 'Chronogramme';
 
     protected static ?string $title = 'Chronogramme des activités';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     public ?string $projectId = null;
 

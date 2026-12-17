@@ -13,6 +13,8 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateActivity extends CreateRecord
 {
+    protected static ?string $title = 'Nouvelle activité';
+
     use HandlesActivityForm;
 
     protected static string $resource = ActivityResource::class;

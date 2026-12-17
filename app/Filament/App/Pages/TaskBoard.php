@@ -27,13 +27,13 @@ class TaskBoard extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedViewColumns;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Collaboration';
+    protected static string|UnitEnum|null $navigationGroup = 'Tâches';
 
-    protected static ?string $navigationLabel = 'Tableau kanban';
+    protected static ?string $navigationLabel = 'Tableau des tâches';
 
     protected static ?string $title = 'Tableau kanban';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     public ?string $projectId = null;
 

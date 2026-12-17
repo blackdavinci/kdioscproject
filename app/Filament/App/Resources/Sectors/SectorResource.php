@@ -29,9 +29,11 @@ class SectorResource extends Resource
 
     protected static ?string $pluralModelLabel = 'secteurs';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Référentiels';
+    protected static ?string $navigationLabel = 'Secteurs';
 
-    protected static ?int $navigationSort = 2;
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+
+    protected static ?int $navigationSort = 5;
 
     public static function canAccess(): bool
     {

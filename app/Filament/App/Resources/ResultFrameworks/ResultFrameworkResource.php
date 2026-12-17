@@ -29,7 +29,9 @@ class ResultFrameworkResource extends Resource
 
     protected static ?string $pluralModelLabel = 'cadres de résultats';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Suivi-évaluation';
+    protected static ?string $navigationLabel = 'Cadres de résultats';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Rapports';
 
     protected static ?int $navigationSort = 3;
 

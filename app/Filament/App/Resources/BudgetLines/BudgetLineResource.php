@@ -29,9 +29,11 @@ class BudgetLineResource extends Resource
 
     protected static ?string $pluralModelLabel = 'lignes budgétaires';
 
+    protected static ?string $navigationLabel = 'Lignes du budget';
+
     protected static string|UnitEnum|null $navigationGroup = 'Budget';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'label';
 

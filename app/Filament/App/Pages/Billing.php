@@ -32,9 +32,9 @@ class Billing extends Page
 
     protected static ?string $title = 'Abonnement & Facturation';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Organisation';
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 7;
 
     public static function canAccess(): bool
     {

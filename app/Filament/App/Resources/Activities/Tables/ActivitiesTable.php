@@ -34,11 +34,11 @@ class ActivitiesTable
                     ->label('Cadre logique')
                     ->placeholder('—'),
                 TextColumn::make('planned_start')
-                    ->label('Prévue')
+                    ->label('Date prévue')
                     ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('realized_at')
-                    ->label('Réalisée')
+                    ->label('Faite le')
                     ->date('d/m/Y')
                     ->placeholder('—')
                     ->sortable(),

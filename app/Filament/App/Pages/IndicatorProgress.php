@@ -27,11 +27,11 @@ class IndicatorProgress extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Suivi-évaluation';
+    protected static string|UnitEnum|null $navigationGroup = 'Rapports';
 
-    protected static ?string $navigationLabel = 'Réalisé vs cible';
+    protected static ?string $navigationLabel = 'Réalisé contre prévu';
 
-    protected static ?string $title = 'Réalisé vs cible';
+    protected static ?string $title = 'Réalisé contre prévu';
 
     protected static ?int $navigationSort = 2;
 

@@ -29,7 +29,9 @@ class LocalityResource extends Resource
 
     protected static ?string $pluralModelLabel = 'localités';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Organisation';
+    protected static ?string $navigationLabel = 'Localités';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
 
     protected static ?int $navigationSort = 3;
 

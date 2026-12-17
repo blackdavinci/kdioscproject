@@ -29,9 +29,11 @@ class TagResource extends Resource
 
     protected static ?string $pluralModelLabel = 'étiquettes';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Référentiels';
+    protected static ?string $navigationLabel = 'Étiquettes';
 
-    protected static ?int $navigationSort = 1;
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+
+    protected static ?int $navigationSort = 6;
 
     public static function canAccess(): bool
     {

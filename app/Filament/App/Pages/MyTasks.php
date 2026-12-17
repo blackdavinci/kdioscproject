@@ -30,13 +30,13 @@ class MyTasks extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Collaboration';
+    protected static string|UnitEnum|null $navigationGroup = 'Tâches';
 
     protected static ?string $navigationLabel = 'Mes tâches';
 
     protected static ?string $title = 'Mes tâches';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public function table(Table $table): Table
     {

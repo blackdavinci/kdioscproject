@@ -18,8 +18,8 @@ enum IndicatorDirection: string implements HasLabel
     public function label(): string
     {
         return match ($this) {
-            self::Croissant => 'Croissant (plus c’est mieux)',
-            self::Decroissant => 'Décroissant (moins c’est mieux)',
+            self::Croissant => 'En hausse : plus c’est haut, mieux c’est',
+            self::Decroissant => 'En baisse : plus c’est bas, mieux c’est',
         };
     }
 

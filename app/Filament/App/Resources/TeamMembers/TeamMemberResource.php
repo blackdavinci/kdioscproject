@@ -29,7 +29,9 @@ class TeamMemberResource extends Resource
 
     protected static ?string $pluralModelLabel = 'membres d’équipe';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Organisation';
+    protected static ?string $navigationLabel = 'Membres d’équipe';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
 
     protected static ?int $navigationSort = 2;
 

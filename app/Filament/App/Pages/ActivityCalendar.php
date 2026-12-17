@@ -25,13 +25,13 @@ class ActivityCalendar extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Projets';
+    protected static string|UnitEnum|null $navigationGroup = 'Activités';
 
     protected static ?string $navigationLabel = 'Calendrier';
 
     protected static ?string $title = 'Calendrier des activités';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 2;
 
     public int $year;
 

@@ -37,13 +37,13 @@ class Reports extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Suivi-évaluation';
+    protected static string|UnitEnum|null $navigationGroup = 'Rapports';
 
     protected static ?string $navigationLabel = 'Rapports';
 
     protected static ?string $title = 'Rapports';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 1;
 
     public string $reportType = 'activities';
 

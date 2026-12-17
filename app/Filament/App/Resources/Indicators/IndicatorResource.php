@@ -31,9 +31,11 @@ class IndicatorResource extends Resource
 
     protected static ?string $pluralModelLabel = 'indicateurs';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Suivi-évaluation';
+    protected static ?string $navigationLabel = 'Indicateurs';
 
-    protected static ?int $navigationSort = 1;
+    protected static string|UnitEnum|null $navigationGroup = 'Projets';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'label';
 

@@ -1,6 +1,92 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 @import '../../../../node_modules/leaflet/dist/leaflet.css';
+/* Police Inter embarquée par Vite (aucun CDN : l'appli doit tenir sur une connexion faible). */
+@import '../../../../node_modules/@fontsource-variable/inter/index.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../vendor/jeffgreco13/filament-breezy/resources/views/**/*';
+
+/*
+ * Direction « Tableau clair » — lisibilité d'abord, pour des utilisateurs peu
+ * à l'aise avec le numérique : cibles de clic d'au moins 44 px, menu latéral
+ * blanc et flottant, aux bords arrondis. Texte de base à 16,5 px.
+ */
+
+html {
+    font-size: 103.125%;
+}
+
+.fi-body {
+    @apply bg-[#F4F6F9] dark:bg-gray-950;
+}
+
+/*
+ * Menu latéral « flottant » (bureau) : une carte blanche arrondie, détachée des
+ * bords par une marge. La marge est une bordure transparente (le fond s'arrête au
+ * bord intérieur), ce qui garde la largeur calculée par Filament pour le contenu.
+ */
+.fi-sidebar {
+    @apply lg:rounded-[1.75rem] lg:border-[0.75rem] lg:border-transparent lg:bg-white lg:bg-clip-padding lg:shadow-[inset_0_0_0_1px_var(--color-gray-200)] dark:lg:bg-gray-900 dark:lg:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)];
+}
+
+.fi-sidebar-group-label {
+    @apply text-xs font-semibold tracking-wider text-gray-500 uppercase;
+}
+
+.fi-sidebar-item-btn {
+    @apply min-h-10 gap-x-2.5 px-3 py-1.5;
+
+    /* Icônes noires, plus nettes que le gris clair par défaut. */
+    & > .fi-icon {
+        @apply size-[1.125rem] text-gray-900 dark:text-gray-100;
+    }
+}
+
+.fi-sidebar-item-label {
+    @apply text-sm font-medium text-gray-800 dark:text-gray-200;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-primary-50 dark:bg-primary-500/10;
+
+    & > .fi-sidebar-item-label {
+        @apply font-semibold;
+    }
+}
+
+/* Boutons et champs : jamais plus petits qu'un doigt. */
+.fi-btn {
+    @apply min-h-11;
+}
+
+.fi-input-wrp {
+    @apply min-h-11;
+}
+
+/* Cartes de l'accueil : grands arrondis, filet gris, sans ombre (style console). */
+.fi-wi-stats-overview-stat {
+    @apply rounded-2xl shadow-none ring-gray-200 dark:ring-white/10;
+}
+
+/* Barre du haut plus basse (3,5rem au lieu de 4) ; le menu suit. */
+.fi-topbar {
+    @apply min-h-14;
+
+    & .fi-input-wrp {
+        @apply min-h-9;
+    }
+
+    & .fi-logo {
+        @apply text-lg;
+    }
+}
+
+.fi-body-has-topbar .fi-sidebar {
+    @apply lg:top-[3.5rem] lg:h-[calc(100dvh-3.5rem)];
+}
+
+/* Le bandeau d'assistance (une ligne, ~2,5rem) décale le menu : on le raccourcit d'autant. */
+.fi-body:has(.kdi-assistance-banner).fi-body-has-topbar .fi-sidebar {
+    @apply lg:h-[calc(100dvh-6rem)];
+}

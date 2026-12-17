@@ -32,11 +32,11 @@ class BudgetTracking extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Budget';
 
-    protected static ?string $navigationLabel = 'Suivi budgétaire';
+    protected static ?string $navigationLabel = 'Suivi du budget';
 
-    protected static ?string $title = 'Suivi budgétaire';
+    protected static ?string $title = 'Suivi du budget';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 1;
 
     public ?string $projectId = null;
 

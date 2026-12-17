@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class IndicatorForm
 {
@@ -25,7 +26,7 @@ class IndicatorForm
             Section::make()
                 ->columnSpanFull()
                 ->schema([
-                    Fieldset::make('Rattachement au cadre logique')
+                    Fieldset::make('À quel projet ?')
                         ->columns(2)
                         ->schema([
                             Select::make('project_id')
@@ -35,53 +36,58 @@ class IndicatorForm
                                 ->required()
                                 ->live(),
                             Select::make('logframe_node_id')
-                                ->label('Niveau (nœud du cadre logique)')
+                                ->label('Partie du projet mesurée')
+                                ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, tooltip: 'L’objectif, le résultat ou l’activité du cadre logique que cet indicateur mesure.')
                                 ->options(fn (Get $get): array => self::nodeOptions($get('project_id')))
                                 ->searchable()
                                 ->required(),
                         ]),
 
-                    Fieldset::make('Définition')
+                    Fieldset::make('Ce qu’on mesure')
                         ->columns(2)
                         ->schema([
                             TextInput::make('code')
                                 ->label('Code')
                                 ->maxLength(50),
                             TextInput::make('label')
-                                ->label('Libellé')
+                                ->label('Nom de l’indicateur')
+                                ->placeholder('Ex. : Nombre de latrines construites')
                                 ->required()
                                 ->maxLength(255),
                             TextInput::make('unit')
                                 ->label('Unité')
+                                ->placeholder('Ex. : latrines, personnes, %')
                                 ->placeholder('personnes, %, ratio…')
                                 ->maxLength(50),
                             Select::make('direction')
-                                ->label('Sens')
+                                ->label('Le bon sens')
+                                ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, tooltip: 'En hausse : plus c’est haut, mieux c’est (ex. filles scolarisées). En baisse : plus c’est bas, mieux c’est (ex. cas de choléra).')
                                 ->options(IndicatorDirection::class)
                                 ->default(IndicatorDirection::Croissant)
                                 ->required(),
                             TextInput::make('baseline_value')
-                                ->label('Valeur de référence (baseline)')
+                                ->label('Valeur de départ')
+                                ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, tooltip: 'Le chiffre mesuré avant le début du projet (on parle aussi de « baseline »).')
                                 ->numeric(),
                             DatePicker::make('baseline_date')
-                                ->label('Date de référence')
+                                ->label('Date de la valeur de départ')
                                 ->native(false),
                         ]),
 
-                    Fieldset::make('Périodicité et désagrégation')
+                    Fieldset::make('Tous les combien, et avec quel détail ?')
                         ->columns(2)
                         ->schema([
                             Select::make('period_type')
-                                ->label('Type de période')
+                                ->label('Fréquence de mesure')
                                 ->options(PeriodType::class)
                                 ->default(PeriodType::Trimestriel)
                                 ->required(),
                             Toggle::make('disaggregations.sex')
-                                ->label('Désagréger par sexe'),
+                                ->label('Séparer femmes et hommes'),
                             Toggle::make('disaggregations.age')
-                                ->label('Désagréger par tranche d’âge'),
+                                ->label('Séparer par tranche d’âge'),
                             Toggle::make('disaggregations.locality')
-                                ->label('Désagréger par localité'),
+                                ->label('Séparer par localité'),
                         ]),
                 ]),
         ]);

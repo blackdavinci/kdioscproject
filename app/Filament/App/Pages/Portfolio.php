@@ -33,7 +33,7 @@ class Portfolio extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = 'Projets';
 
-    protected static ?string $navigationLabel = 'Portefeuille';
+    protected static ?string $navigationLabel = 'Vue d’ensemble';
 
     protected static ?string $title = 'Portefeuille de projets';
 

@@ -31,9 +31,11 @@ class ActivityResource extends Resource
 
     protected static ?string $pluralModelLabel = 'activités';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Projets';
+    protected static ?string $navigationLabel = 'Activités';
 
-    protected static ?int $navigationSort = 3;
+    protected static string|UnitEnum|null $navigationGroup = 'Activités';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
 

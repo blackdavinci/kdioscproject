@@ -10,6 +10,8 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateExpense extends CreateRecord
 {
+    protected static ?string $title = 'Nouvelle dépense';
+
     protected static string $resource = ExpenseResource::class;
 
     /**

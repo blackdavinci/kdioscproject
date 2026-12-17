@@ -24,7 +24,9 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'utilisateurs';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Organisation';
+    protected static ?string $navigationLabel = 'Utilisateurs';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
 
     protected static ?int $navigationSort = 1;
 

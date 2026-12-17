@@ -29,9 +29,11 @@ class DonorResource extends Resource
 
     protected static ?string $pluralModelLabel = 'bailleurs';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Référentiels';
+    protected static ?string $navigationLabel = 'Bailleurs';
 
-    protected static ?int $navigationSort = 3;
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {

@@ -31,9 +31,11 @@ class AuditLogResource extends Resource
 
     protected static ?string $pluralModelLabel = 'journal d’audit';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Organisation';
+    protected static ?string $navigationLabel = 'Journal d’audit';
 
-    protected static ?int $navigationSort = 10;
+    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
+
+    protected static ?int $navigationSort = 8;
 
     // Le journal d'audit n'a pas de relation `organization` (modèle spatie étendu) :
     // on désactive le scoping tenant automatique de Filament et on filtre à la main

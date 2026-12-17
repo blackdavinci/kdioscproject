@@ -30,6 +30,8 @@ class ProjectResource extends Resource
 
     protected static ?string $pluralModelLabel = 'projets';
 
+    protected static ?string $navigationLabel = 'Projets';
+
     protected static string|UnitEnum|null $navigationGroup = 'Projets';
 
     protected static ?int $navigationSort = 1;

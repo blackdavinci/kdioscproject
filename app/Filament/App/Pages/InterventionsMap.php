@@ -22,13 +22,13 @@ class InterventionsMap extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Projets';
+    protected static string|UnitEnum|null $navigationGroup = 'Activités';
 
-    protected static ?string $navigationLabel = 'Carte des interventions';
+    protected static ?string $navigationLabel = 'Carte';
 
     protected static ?string $title = 'Carte des interventions';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {

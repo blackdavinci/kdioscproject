@@ -31,7 +31,9 @@ class TaskResource extends Resource
 
     protected static ?string $pluralModelLabel = 'tâches';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Collaboration';
+    protected static ?string $navigationLabel = 'Toutes les tâches';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Tâches';
 
     protected static ?int $navigationSort = 3;
 
