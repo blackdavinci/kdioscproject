@@ -8,7 +8,6 @@ use App\Enums\ProjectStatus;
 use App\Filament\App\Resources\Projects\Support\ProjectTransition;
 use App\Models\Project;
 use Filament\Actions\Action;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Utilities\Get;
@@ -57,7 +56,6 @@ class ProjectsTable
                     ->relationship('sectors', 'name'),
             ])
             ->recordActions([
-                EditAction::make(),
 
                 Action::make('transition')
                     ->label('Changer le statut')

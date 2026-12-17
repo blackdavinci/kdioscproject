@@ -10,6 +10,7 @@ use App\Filament\App\Resources\Partners\Pages\ListPartners;
 use App\Filament\App\Resources\Partners\Pages\ViewPartner;
 use App\Filament\App\Resources\Partners\RelationManagers\AgreementsRelationManager;
 use App\Filament\App\Resources\Partners\Schemas\PartnerForm;
+use App\Filament\App\Resources\Partners\Schemas\PartnerInfolist;
 use App\Filament\App\Resources\Partners\Tables\PartnersTable;
 use App\Filament\App\Support\OrganizationAccess;
 use App\Models\Partner;
@@ -63,6 +64,11 @@ class PartnerResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return PartnerForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return PartnerInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table

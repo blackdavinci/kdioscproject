@@ -41,7 +41,7 @@ class NotifyTaskAssignment
     private static function url(Task $task): ?string
     {
         try {
-            return TaskResource::getUrl('edit', ['record' => $task]);
+            return TaskResource::getUrl('view', ['record' => $task]);
         } catch (\Throwable) {
             return null;
         }

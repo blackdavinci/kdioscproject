@@ -30,6 +30,12 @@ class CommentsRelationManager extends RelationManager
 
     protected static ?string $title = 'Commentaires';
 
+    /** Commenter n'est pas modifier l'élément : possible depuis la fiche en lecture seule. */
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([

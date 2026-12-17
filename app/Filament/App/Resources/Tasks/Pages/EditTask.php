@@ -9,12 +9,20 @@ use App\Enums\TaskStatus;
 use App\Filament\App\Resources\Tasks\Support\CompleteRecurringTask;
 use App\Filament\App\Resources\Tasks\TaskResource;
 use App\Models\Task;
+use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Resources\Pages\EditRecord;
 
 class EditTask extends EditRecord
 {
     protected static string $resource = TaskResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            ViewAction::make()->label('Retour à la fiche'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data

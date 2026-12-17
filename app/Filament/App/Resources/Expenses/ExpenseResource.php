@@ -7,7 +7,9 @@ namespace App\Filament\App\Resources\Expenses;
 use App\Filament\App\Resources\Expenses\Pages\CreateExpense;
 use App\Filament\App\Resources\Expenses\Pages\EditExpense;
 use App\Filament\App\Resources\Expenses\Pages\ListExpenses;
+use App\Filament\App\Resources\Expenses\Pages\ViewExpense;
 use App\Filament\App\Resources\Expenses\Schemas\ExpenseForm;
+use App\Filament\App\Resources\Expenses\Schemas\ExpenseInfolist;
 use App\Filament\App\Resources\Expenses\Tables\ExpensesTable;
 use App\Models\Expense;
 use App\Models\User;
@@ -42,6 +44,11 @@ class ExpenseResource extends Resource
         return ExpenseForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return ExpenseInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return ExpensesTable::configure($table);
@@ -59,6 +66,7 @@ class ExpenseResource extends Resource
         return [
             'index' => ListExpenses::route('/'),
             'create' => CreateExpense::route('/create'),
+            'view' => ViewExpense::route('/{record}'),
             'edit' => EditExpense::route('/{record}/edit'),
         ];
     }

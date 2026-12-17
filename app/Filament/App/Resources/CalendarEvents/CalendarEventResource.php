@@ -9,6 +9,7 @@ use App\Filament\App\Resources\CalendarEvents\Pages\EditCalendarEvent;
 use App\Filament\App\Resources\CalendarEvents\Pages\ListCalendarEvents;
 use App\Filament\App\Resources\CalendarEvents\Pages\ViewCalendarEvent;
 use App\Filament\App\Resources\CalendarEvents\Schemas\CalendarEventForm;
+use App\Filament\App\Resources\CalendarEvents\Schemas\CalendarEventInfolist;
 use App\Filament\App\Resources\CalendarEvents\Tables\CalendarEventsTable;
 use App\Filament\App\Support\OrganizationAccess;
 use App\Models\CalendarEvent;
@@ -62,6 +63,11 @@ class CalendarEventResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return CalendarEventForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return CalendarEventInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table

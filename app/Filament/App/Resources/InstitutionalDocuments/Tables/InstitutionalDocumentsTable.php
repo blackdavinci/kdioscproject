@@ -7,7 +7,6 @@ namespace App\Filament\App\Resources\InstitutionalDocuments\Tables;
 use App\Enums\InstitutionalDocumentType;
 use App\Models\InstitutionalDocument;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -56,7 +55,6 @@ class InstitutionalDocumentsTable
             ->emptyStateHeading('Aucun document pour l’instant')
             ->emptyStateDescription('Rangez ici vos statuts, votre agrément et vos attestations : KDI OSC vous préviendra avant leur expiration.')
             ->recordActions([
-                EditAction::make(),
                 DeleteAction::make(),
             ]);
     }

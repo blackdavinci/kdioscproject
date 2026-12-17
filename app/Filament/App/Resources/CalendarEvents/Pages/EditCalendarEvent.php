@@ -4,6 +4,7 @@ namespace App\Filament\App\Resources\CalendarEvents\Pages;
 
 use App\Filament\App\Resources\CalendarEvents\CalendarEventResource;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditCalendarEvent extends EditRecord
@@ -13,6 +14,7 @@ class EditCalendarEvent extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ViewAction::make()->label('Retour à la fiche'),
             DeleteAction::make(),
         ];
     }

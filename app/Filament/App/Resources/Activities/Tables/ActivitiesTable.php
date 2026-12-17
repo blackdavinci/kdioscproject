@@ -9,7 +9,6 @@ use App\Filament\App\Resources\Activities\Support\DuplicateActivitySeries;
 use App\Models\Activity;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -59,7 +58,6 @@ class ActivitiesTable
                     ->relationship('project', 'title'),
             ])
             ->recordActions([
-                EditAction::make(),
                 ActionGroup::make([
                     Action::make('sheet')
                         ->label('Fiche d’activité (PDF)')

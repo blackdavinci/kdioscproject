@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\App\Resources\Indicators\Tables;
 
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -43,7 +42,6 @@ class IndicatorsTable
                     ->relationship('project', 'title'),
             ])
             ->recordActions([
-                EditAction::make(),
             ]);
     }
 }

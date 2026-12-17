@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Models\Activity;
 use App\Models\BudgetLine;
+use App\Models\Expense;
 use App\Models\Indicator;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Database\Seeders\NationalReferentialsSeeder;
@@ -58,3 +61,32 @@ it('charge la page OSC sans erreur', function (string $path): void {
 
     $this->actingAs($this->admin)->get($url)->assertSuccessful();
 })->with($pages);
+
+it('charge chaque fiche en lecture seule, avec le bouton « Mettre à jour »', function (): void {
+    $project = Project::query()->firstOrFail();
+    $line = BudgetLine::query()->firstOrFail();
+    $activity = Activity::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id]);
+    $task = Task::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id, 'activity_id' => $activity->id]);
+    $expense = Expense::factory()->create([
+        'organization_id' => $this->org->id,
+        'project_id' => $project->id,
+        'budget_line_id' => $line->id,
+        'activity_id' => $activity->id,
+    ]);
+    $indicator = Indicator::query()->firstOrFail();
+
+    $base = '/app/'.$this->org->slug;
+    foreach ([
+        "projects/{$project->id}" => $project->title,
+        "activities/{$activity->id}" => $activity->title,
+        "tasks/{$task->id}" => $task->title,
+        "expenses/{$expense->id}" => $expense->label,
+        "indicators/{$indicator->id}" => $indicator->label,
+    ] as $path => $title) {
+        $this->actingAs($this->admin)->get("{$base}/{$path}")
+            ->assertSuccessful()
+            ->assertSee($title)
+            ->assertSee('Mettre à jour')
+            ->assertDontSee('wire:model="data.', false);
+    }
+});

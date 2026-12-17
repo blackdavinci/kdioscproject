@@ -49,7 +49,7 @@ class UpcomingTasks extends Widget
                     'icon' => 'heroicon-o-check-circle',
                     'title' => $t->title,
                     'subtitle' => $t->project->title ?? 'Tâche interne',
-                    'url' => TaskResource::canEdit($t) ? TaskResource::getUrl('edit', ['record' => $t]) : null,
+                    'url' => TaskResource::canView($t) ? TaskResource::getUrl('view', ['record' => $t]) : null,
                     'badge' => $late ? 'En retard' : 'À faire',
                     'badgeColor' => $late ? 'warning' : 'gray',
                     'meta' => $t->due_date !== null ? 'pour le '.$t->due_date->format('d/m/Y') : 'sans date',

@@ -100,6 +100,9 @@ class AppPanelProvider extends PanelProvider
                     }),
             ])
             // Menu court, rangé par métier (direction « Tableau clair ») ; les réglages restent repliés.
+            // Après création ou modification, retour à la fiche de lecture quand elle existe.
+            ->resourceCreatePageRedirect('view')
+            ->resourceEditPageRedirect('view')
             ->navigationGroups([
                 NavigationGroup::make('Projets'),
                 NavigationGroup::make('Activités'),

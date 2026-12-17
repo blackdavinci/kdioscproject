@@ -89,10 +89,10 @@ class PostComment
     {
         try {
             if ($commentable instanceof Task) {
-                return TaskResource::getUrl('edit', ['record' => $commentable]);
+                return TaskResource::getUrl('view', ['record' => $commentable]);
             }
             if ($commentable instanceof Activity) {
-                return ActivityResource::getUrl('edit', ['record' => $commentable]);
+                return ActivityResource::getUrl('view', ['record' => $commentable]);
             }
         } catch (\Throwable) {
             return null;

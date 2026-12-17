@@ -6,7 +6,6 @@ namespace App\Filament\App\Resources\Expenses\Tables;
 
 use App\Enums\ExpenseKind;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -30,7 +29,6 @@ class ExpensesTable
                 SelectFilter::make('project')->label('Projet')->relationship('project', 'title'),
             ])
             ->recordActions([
-                EditAction::make(),
                 DeleteAction::make(),
             ]);
     }

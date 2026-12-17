@@ -90,3 +90,36 @@ html {
 .fi-body:has(.kdi-assistance-banner).fi-body-has-topbar .fi-sidebar {
     @apply lg:h-[calc(100dvh-6rem)];
 }
+
+/*
+ * Bannière d'accueil : maillage de lignes ondulées animé (style console).
+ * Le mouvement est lent et s'arrête si l'utilisateur a demandé moins d'animations.
+ */
+.kdi-waves {
+    & .kdi-waves-a {
+        animation: kdi-wave-a 14s ease-in-out infinite alternate;
+        transform-origin: 70% 60%;
+    }
+
+    & .kdi-waves-b {
+        animation: kdi-wave-b 18s ease-in-out infinite alternate;
+        transform-origin: 60% 50%;
+    }
+}
+
+@keyframes kdi-wave-a {
+    from { transform: translateY(0) scaleY(1) skewY(0deg); }
+    to { transform: translateY(-10px) scaleY(1.12) skewY(-2deg); }
+}
+
+@keyframes kdi-wave-b {
+    from { transform: translateY(6px) scaleY(0.94) skewY(1deg); }
+    to { transform: translateY(-6px) scaleY(1.08) skewY(-1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kdi-waves .kdi-waves-a,
+    .kdi-waves .kdi-waves-b {
+        animation: none;
+    }
+}

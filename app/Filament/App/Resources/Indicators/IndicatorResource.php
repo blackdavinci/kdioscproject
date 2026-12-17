@@ -7,9 +7,11 @@ namespace App\Filament\App\Resources\Indicators;
 use App\Filament\App\Resources\Indicators\Pages\CreateIndicator;
 use App\Filament\App\Resources\Indicators\Pages\EditIndicator;
 use App\Filament\App\Resources\Indicators\Pages\ListIndicators;
+use App\Filament\App\Resources\Indicators\Pages\ViewIndicator;
 use App\Filament\App\Resources\Indicators\RelationManagers\TargetsRelationManager;
 use App\Filament\App\Resources\Indicators\RelationManagers\ValuesRelationManager;
 use App\Filament\App\Resources\Indicators\Schemas\IndicatorForm;
+use App\Filament\App\Resources\Indicators\Schemas\IndicatorInfolist;
 use App\Filament\App\Resources\Indicators\Tables\IndicatorsTable;
 use App\Models\Indicator;
 use App\Models\User;
@@ -44,6 +46,11 @@ class IndicatorResource extends Resource
         return IndicatorForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return IndicatorInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return IndicatorsTable::configure($table);
@@ -70,6 +77,7 @@ class IndicatorResource extends Resource
         return [
             'index' => ListIndicators::route('/'),
             'create' => CreateIndicator::route('/create'),
+            'view' => ViewIndicator::route('/{record}'),
             'edit' => EditIndicator::route('/{record}/edit'),
         ];
     }

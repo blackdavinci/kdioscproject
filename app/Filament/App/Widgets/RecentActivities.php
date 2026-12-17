@@ -40,7 +40,7 @@ class RecentActivities extends Widget
                     'icon' => 'heroicon-o-calendar-days',
                     'title' => $a->title,
                     'subtitle' => collect([$a->project?->title, $a->locality?->name])->filter()->implode(' · '),
-                    'url' => ActivityResource::canEdit($a) ? ActivityResource::getUrl('edit', ['record' => $a]) : null,
+                    'url' => ActivityResource::canView($a) ? ActivityResource::getUrl('view', ['record' => $a]) : null,
                     'badge' => $badge,
                     'badgeColor' => $color,
                     'meta' => $meta,

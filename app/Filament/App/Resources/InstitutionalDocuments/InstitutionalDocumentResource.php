@@ -9,6 +9,7 @@ use App\Filament\App\Resources\InstitutionalDocuments\Pages\EditInstitutionalDoc
 use App\Filament\App\Resources\InstitutionalDocuments\Pages\ListInstitutionalDocuments;
 use App\Filament\App\Resources\InstitutionalDocuments\Pages\ViewInstitutionalDocument;
 use App\Filament\App\Resources\InstitutionalDocuments\Schemas\InstitutionalDocumentForm;
+use App\Filament\App\Resources\InstitutionalDocuments\Schemas\InstitutionalDocumentInfolist;
 use App\Filament\App\Resources\InstitutionalDocuments\Tables\InstitutionalDocumentsTable;
 use App\Filament\App\Support\OrganizationAccess;
 use App\Models\InstitutionalDocument;
@@ -62,6 +63,11 @@ class InstitutionalDocumentResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return InstitutionalDocumentForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return InstitutionalDocumentInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table

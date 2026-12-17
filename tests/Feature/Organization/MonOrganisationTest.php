@@ -10,10 +10,13 @@ use App\Enums\PartnerType;
 use App\Filament\App\Pages\Tenancy\EditOrganizationProfile;
 use App\Filament\App\Resources\CalendarEvents\CalendarEventResource;
 use App\Filament\App\Resources\CalendarEvents\Pages\ListCalendarEvents;
+use App\Filament\App\Resources\CalendarEvents\Pages\ViewCalendarEvent;
 use App\Filament\App\Resources\InstitutionalDocuments\InstitutionalDocumentResource;
 use App\Filament\App\Resources\InstitutionalDocuments\Pages\CreateInstitutionalDocument;
+use App\Filament\App\Resources\InstitutionalDocuments\Pages\ViewInstitutionalDocument;
 use App\Filament\App\Resources\Partners\Pages\CreatePartner;
 use App\Filament\App\Resources\Partners\Pages\EditPartner;
+use App\Filament\App\Resources\Partners\Pages\ViewPartner;
 use App\Filament\App\Resources\Partners\PartnerResource;
 use App\Filament\App\Resources\Partners\RelationManagers\AgreementsRelationManager;
 use App\Models\CalendarEvent;
@@ -232,4 +235,29 @@ it('isole partenaires, événements et documents par organisation (RM-01)', func
         ->and(CalendarEvent::find($theirs[1]->id))->toBeNull()
         ->and(InstitutionalDocument::find($theirs[2]->id))->toBeNull()
         ->and($mine[0]->organization_id)->toBe($this->org->id);
+});
+
+it('ouvre les fiches en lecture seule, avec « Mettre à jour » réservé à l’admin', function (): void {
+    bootOrgUser($this->org, 'admin');
+
+    $partner = Partner::create(['name' => 'Direction de la santé', 'type' => PartnerType::Administration]);
+    $event = CalendarEvent::create(['title' => 'Conseil', 'type' => CalendarEventType::Conseil, 'starts_on' => now()->addWeek()]);
+    $doc = InstitutionalDocument::create(['title' => 'Agrément', 'type' => InstitutionalDocumentType::Agrement]);
+
+    Livewire::test(ViewPartner::class, ['record' => $partner->getRouteKey()])
+        ->assertSee('Direction de la santé')
+        ->assertDontSeeHtml('wire:model="data.name"')
+        ->assertActionVisible('edit');
+    Livewire::test(ViewCalendarEvent::class, ['record' => $event->getRouteKey()])->assertSee('Conseil');
+    Livewire::test(ViewInstitutionalDocument::class, ['record' => $doc->getRouteKey()])->assertSee('Sans échéance');
+
+    Livewire::test(EditPartner::class, ['record' => $partner->getRouteKey()])
+        ->fillForm(['name' => 'Direction préfectorale de la santé'])
+        ->call('save')
+        ->assertRedirect(PartnerResource::getUrl('view', ['record' => $partner]));
+
+    bootOrgUser($this->org, 'chef_projet');
+
+    Livewire::test(ViewPartner::class, ['record' => $partner->getRouteKey()])
+        ->assertActionHidden('edit');
 });

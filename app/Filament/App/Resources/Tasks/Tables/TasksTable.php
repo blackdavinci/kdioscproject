@@ -7,7 +7,6 @@ namespace App\Filament\App\Resources\Tasks\Tables;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Task;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -55,7 +54,6 @@ class TasksTable
                     ->query(fn (Builder $query): Builder => $query->whereNull('project_id')->whereNull('activity_id')),
             ])
             ->recordActions([
-                EditAction::make(),
             ]);
     }
 }

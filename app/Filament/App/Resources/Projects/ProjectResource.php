@@ -7,7 +7,9 @@ namespace App\Filament\App\Resources\Projects;
 use App\Filament\App\Resources\Projects\Pages\CreateProject;
 use App\Filament\App\Resources\Projects\Pages\EditProject;
 use App\Filament\App\Resources\Projects\Pages\ListProjects;
+use App\Filament\App\Resources\Projects\Pages\ViewProject;
 use App\Filament\App\Resources\Projects\Schemas\ProjectForm;
+use App\Filament\App\Resources\Projects\Schemas\ProjectInfolist;
 use App\Filament\App\Resources\Projects\Tables\ProjectsTable;
 use App\Models\Project;
 use App\Models\User;
@@ -41,6 +43,11 @@ class ProjectResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return ProjectForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return ProjectInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
@@ -95,6 +102,7 @@ class ProjectResource extends Resource
         return [
             'index' => ListProjects::route('/'),
             'create' => CreateProject::route('/create'),
+            'view' => ViewProject::route('/{record}'),
             'edit' => EditProject::route('/{record}/edit'),
         ];
     }

@@ -9,6 +9,7 @@ use App\Filament\App\Resources\Activities\ActivityResource;
 use App\Filament\App\Resources\Activities\Support\ActivityDisaggregation;
 use App\Filament\App\Resources\Activities\Support\HandlesActivityForm;
 use App\Models\Activity;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditActivity extends EditRecord
@@ -16,6 +17,13 @@ class EditActivity extends EditRecord
     use HandlesActivityForm;
 
     protected static string $resource = ActivityResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            ViewAction::make()->label('Retour à la fiche'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data

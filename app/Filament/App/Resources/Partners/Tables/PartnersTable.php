@@ -7,7 +7,6 @@ namespace App\Filament\App\Resources\Partners\Tables;
 use App\Enums\PartnerType;
 use App\Models\Partner;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -45,7 +44,6 @@ class PartnersTable
             ->emptyStateHeading('Aucun partenaire pour l’instant')
             ->emptyStateDescription('Ajoutez vos bailleurs, partenaires techniques et administrations pour garder leurs contacts et conventions au même endroit.')
             ->recordActions([
-                EditAction::make(),
                 DeleteAction::make(),
             ]);
     }

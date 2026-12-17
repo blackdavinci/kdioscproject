@@ -11,7 +11,6 @@ use App\Models\CalendarEvent;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -103,7 +102,6 @@ class CalendarEventsTable
 
                         Notification::make()->success()->title('Tâche de préparation créée')->send();
                     }),
-                EditAction::make(),
                 DeleteAction::make(),
             ]);
     }

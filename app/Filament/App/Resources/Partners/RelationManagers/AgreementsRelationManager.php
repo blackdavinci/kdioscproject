@@ -30,11 +30,6 @@ class AgreementsRelationManager extends RelationManager
 
     protected static ?string $modelLabel = 'convention';
 
-    public function isReadOnly(): bool
-    {
-        return ! OrganizationAccess::canManage();
-    }
-
     public function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([

@@ -8,7 +8,9 @@ use App\Filament\App\RelationManagers\CommentsRelationManager;
 use App\Filament\App\Resources\Activities\Pages\CreateActivity;
 use App\Filament\App\Resources\Activities\Pages\EditActivity;
 use App\Filament\App\Resources\Activities\Pages\ListActivities;
+use App\Filament\App\Resources\Activities\Pages\ViewActivity;
 use App\Filament\App\Resources\Activities\Schemas\ActivityForm;
+use App\Filament\App\Resources\Activities\Schemas\ActivityInfolist;
 use App\Filament\App\Resources\Activities\Tables\ActivitiesTable;
 use App\Models\Activity;
 use App\Models\User;
@@ -42,6 +44,11 @@ class ActivityResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return ActivityForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return ActivityInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
@@ -95,6 +102,7 @@ class ActivityResource extends Resource
         return [
             'index' => ListActivities::route('/'),
             'create' => CreateActivity::route('/create'),
+            'view' => ViewActivity::route('/{record}'),
             'edit' => EditActivity::route('/{record}/edit'),
         ];
     }
