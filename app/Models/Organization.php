@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\LegalStatus;
 use App\Enums\OrganizationStatus;
 use App\Enums\SuspensionSource;
 use App\Models\Billing\Subscription;
@@ -31,6 +32,10 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property SuspensionSource|null $suspended_source
  * @property array<string, mixed>|null $contacts
  * @property array<string, mixed>|null $settings
+ * @property string|null $legal_name
+ * @property LegalStatus|null $legal_status
+ * @property list<string>|null $intervention_area_ids
+ * @property list<string>|null $sector_ids
  */
 class Organization extends Model implements HasMedia
 {
@@ -74,6 +79,11 @@ class Organization extends Model implements HasMedia
             'status' => OrganizationStatus::class,
             'suspended_source' => SuspensionSource::class,
             'fiscal_year_start' => 'integer',
+            'legal_status' => LegalStatus::class,
+            'approval_date' => 'date',
+            'founded_on' => 'date',
+            'intervention_area_ids' => 'array',
+            'sector_ids' => 'array',
         ];
     }
 

@@ -30,6 +30,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property string $organization_id
  * @property string|null $project_id
  * @property string|null $activity_id
+ * @property string|null $calendar_event_id
  * @property string $title
  * @property string|null $description
  * @property string|null $assignee_user_id
@@ -116,6 +117,12 @@ class Task extends Model implements Commentable, HasMedia
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
+    }
+
+    /** @return BelongsTo<CalendarEvent, $this> */
+    public function calendarEvent(): BelongsTo
+    {
+        return $this->belongsTo(CalendarEvent::class);
     }
 
     /** @return BelongsTo<User, $this> */

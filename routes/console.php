@@ -17,3 +17,6 @@ Schedule::command('tasks:overdue-digest')->weeklyOn(1, '07:30');
 
 // Alertes budgétaires de seuil (RGD-06 / RGB-07).
 Schedule::command('budget:alert')->dailyAt('06:30');
+
+// Rappels avant expiration des documents institutionnels (CDC v2.5 §6.1).
+Schedule::command('documents:remind')->dailyAt('07:15');
