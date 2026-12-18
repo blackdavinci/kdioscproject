@@ -75,7 +75,9 @@ it('charge chaque fiche en lecture seule, avec le bouton « Mettre à jour »', 
     $line = BudgetLine::query()->firstOrFail();
     $activity = Activity::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id]);
     $task = Task::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id, 'activity_id' => $activity->id]);
-    $expense = Expense::factory()->create([
+    // Une demande encore à valider : c'est elle qui se corrige (« Mettre à jour »).
+    $expense = Expense::factory()->pending()->create([
+        'recorded_by' => $this->admin->id,
         'organization_id' => $this->org->id,
         'project_id' => $project->id,
         'budget_line_id' => $line->id,

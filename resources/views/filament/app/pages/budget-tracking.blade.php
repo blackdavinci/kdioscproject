@@ -24,7 +24,8 @@
                             <th>Ligne</th>
                             <th class="text-right">Budget</th>
                             <th class="text-right">Engagé</th>
-                            <th class="text-right">Dépensé</th>
+                            <th class="text-right">Réalisé</th>
+                            <th class="text-right">Payé</th>
                             <th class="text-right">Disponible</th>
                             <th>Consommation</th>
                         </tr>
@@ -40,6 +41,7 @@
                                 <td class="text-right">{{ number_format($line->amount_gnf, 0, ',', ' ') }}</td>
                                 <td class="text-right">{{ number_format($line->committed(), 0, ',', ' ') }}</td>
                                 <td class="text-right">{{ number_format($line->spent(), 0, ',', ' ') }}</td>
+                                <td class="text-right">{{ number_format($line->paid(), 0, ',', ' ') }}</td>
                                 <td class="text-right {{ $line->isOverspent() ? 'text-danger-600 font-semibold' : '' }}">{{ number_format($line->available(), 0, ',', ' ') }}</td>
                                 <td>
                                     <div class="flex items-center gap-2">
@@ -60,6 +62,7 @@
                             <td class="text-right">{{ number_format($totals['budget'], 0, ',', ' ') }}</td>
                             <td class="text-right">{{ number_format($totals['committed'], 0, ',', ' ') }}</td>
                             <td class="text-right">{{ number_format($totals['spent'], 0, ',', ' ') }}</td>
+                            <td class="text-right">{{ number_format($totals['paid'], 0, ',', ' ') }}</td>
                             <td class="text-right">{{ number_format($totals['available'], 0, ',', ' ') }}</td>
                             <td></td>
                         </tr>

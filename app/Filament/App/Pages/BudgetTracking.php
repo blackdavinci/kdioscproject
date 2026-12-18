@@ -87,6 +87,7 @@ class BudgetTracking extends Page
             'budget' => (int) $lines->sum('amount_gnf'),
             'committed' => (int) $lines->sum(fn (BudgetLine $l): int => $l->committed()),
             'spent' => (int) $lines->sum(fn (BudgetLine $l): int => $l->spent()),
+            'paid' => (int) $lines->sum(fn (BudgetLine $l): int => $l->paid()),
             'available' => (int) $lines->sum(fn (BudgetLine $l): int => $l->available()),
         ];
     }

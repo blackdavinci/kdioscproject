@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\App\Resources\Expenses\Schemas;
 
-use App\Enums\ExpenseKind;
+use App\Filament\App\Resources\Expenses\ExpenseResource;
 use App\Models\Activity;
 use App\Models\BudgetLine;
 use App\Models\Project;
+use App\Models\User;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -24,13 +26,14 @@ class ExpenseForm
         return $schema->components([
             Section::make()
                 ->columnSpanFull()
+                ->description('La dépense part en validation : une autre personne que vous (chef de projet ou responsable financier) la valide avant qu’elle compte dans le budget.')
                 ->schema([
                     Fieldset::make('Rattachement')
                         ->columns(2)
                         ->schema([
                             Select::make('project_id')
                                 ->label('Projet')
-                                ->options(fn (): array => Project::query()->orderBy('title')->pluck('title', 'id')->all())
+                                ->options(fn (): array => self::projectOptions())
                                 ->searchable()
                                 ->required()
                                 ->live(),
@@ -45,26 +48,22 @@ class ExpenseForm
                                 ->searchable(),
                         ]),
 
-                    Fieldset::make('Écriture')
+                    Fieldset::make('La dépense')
                         ->columns(2)
                         ->schema([
-                            Select::make('kind')
-                                ->label('Type')
-                                ->options(ExpenseKind::class)
-                                ->default(ExpenseKind::Realisee)
-                                ->required(),
-                            TextInput::make('amount_gnf')
-                                ->label('Montant (GNF)')
-                                ->numeric()
-                                ->minValue(0)
-                                ->required(),
                             TextInput::make('label')
-                                ->label('Libellé')
+                                ->label('Objet de la dépense')
+                                ->placeholder('Ex. : Location de salle pour la formation de Kankan')
                                 ->required()
                                 ->maxLength(255)
                                 ->columnSpanFull(),
+                            TextInput::make('amount_gnf')
+                                ->label('Montant (GNF)')
+                                ->numeric()
+                                ->minValue(1)
+                                ->required(),
                             DatePicker::make('spent_on')
-                                ->label('Date')
+                                ->label('Date de la dépense')
                                 ->native(false)
                                 ->default(now())
                                 ->required(),
@@ -73,9 +72,28 @@ class ExpenseForm
                                 ->collection('justificatif')
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
                                 ->maxSize(10240)
+                                ->required()
+                                ->helperText('Facture, reçu ou devis. Obligatoire pour que la dépense puisse être validée.')
                                 ->columnSpanFull(),
                         ]),
                 ]),
         ]);
+    }
+
+    /**
+     * Projets proposés : tous pour l'admin et le financier, sinon ceux dont la
+     * personne est membre (CDC v2.5 §6.6 : « membre affecté au projet »).
+     *
+     * @return array<string, string>
+     */
+    private static function projectOptions(): array
+    {
+        $user = Filament::auth()->user();
+
+        return Project::query()
+            ->when(! ExpenseResource::seesAllExpenses(), fn ($q) => $q->whereHas('members', fn ($m) => $m->where('user_id', $user instanceof User ? $user->id : null)))
+            ->orderBy('title')
+            ->pluck('title', 'id')
+            ->all();
     }
 }

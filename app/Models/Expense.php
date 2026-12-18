@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ExpenseKind;
+use App\Enums\ExpenseStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
 use App\Support\PrivateMedia;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
@@ -31,6 +33,11 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property string $label
  * @property int $amount_gnf
  * @property Carbon $spent_on
+ * @property ExpenseStatus $status
+ * @property string|null $recorded_by
+ * @property string|null $decided_by
+ * @property Carbon|null $decided_at
+ * @property string|null $rejection_reason
  */
 class Expense extends Model implements HasMedia
 {
@@ -49,6 +56,7 @@ class Expense extends Model implements HasMedia
     /** @var array<string, mixed> */
     protected $attributes = [
         'kind' => 'realisee',
+        'status' => 'demandee',
     ];
 
     /** @return array<string, string> */
@@ -56,6 +64,8 @@ class Expense extends Model implements HasMedia
     {
         return [
             'kind' => ExpenseKind::class,
+            'status' => ExpenseStatus::class,
+            'decided_at' => 'datetime',
             'amount_gnf' => 'integer',
             'spent_on' => 'date',
         ];
@@ -84,5 +94,45 @@ class Expense extends Model implements HasMedia
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    /** @return HasMany<ExpensePayment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(ExpensePayment::class)->orderBy('paid_on');
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === ExpenseStatus::Demandee;
+    }
+
+    public function isValidated(): bool
+    {
+        return $this->status === ExpenseStatus::Validee;
+    }
+
+    /** Payé : somme des paiements constatés. */
+    public function paidAmount(): int
+    {
+        return (int) $this->payments()->sum('amount_gnf');
+    }
+
+    /** Reste à payer = réalisé − payé (zéro tant que la dépense n'est pas validée). */
+    public function remainingToPay(): int
+    {
+        return $this->isValidated() ? max(0, $this->amount_gnf - $this->paidAmount()) : 0;
     }
 }

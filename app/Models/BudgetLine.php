@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ExpenseKind;
+use App\Enums\ExpenseStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
 use Database\Factories\BudgetLineFactory;
@@ -59,14 +60,44 @@ class BudgetLine extends Model
         ];
     }
 
+    /** Réalisé : dépenses validées (CDC v2.5 §6.6). Les demandes en attente ne comptent pas. */
     public function spent(): int
     {
-        return (int) $this->expenses()->where('kind', ExpenseKind::Realisee->value)->sum('amount_gnf');
+        return (int) $this->expenses()
+            ->where('kind', ExpenseKind::Realisee->value)
+            ->where('status', ExpenseStatus::Validee->value)
+            ->sum('amount_gnf');
     }
 
     public function committed(): int
     {
-        return (int) $this->expenses()->where('kind', ExpenseKind::Engagement->value)->sum('amount_gnf');
+        return (int) $this->expenses()
+            ->where('kind', ExpenseKind::Engagement->value)
+            ->where('status', ExpenseStatus::Validee->value)
+            ->sum('amount_gnf');
+    }
+
+    /** Payé : paiements constatés sur les dépenses validées de la ligne. */
+    public function paid(): int
+    {
+        return (int) ExpensePayment::query()
+            ->whereIn('expense_id', $this->expenses()
+                ->where('kind', ExpenseKind::Realisee->value)
+                ->where('status', ExpenseStatus::Validee->value)
+                ->select('id'))
+            ->sum('amount_gnf');
+    }
+
+    /** Reste à payer = réalisé − payé. */
+    public function remainingToPay(): int
+    {
+        return max(0, $this->spent() - $this->paid());
+    }
+
+    /** Montant des demandes de dépense en attente de validation. */
+    public function pendingRequests(): int
+    {
+        return (int) $this->expenses()->where('status', ExpenseStatus::Demandee->value)->sum('amount_gnf');
     }
 
     public function available(): int

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\Expenses\Pages;
 
 use App\Filament\App\Resources\Expenses\ExpenseResource;
+use App\Filament\App\Resources\Expenses\Support\ExpenseActions;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
@@ -24,6 +25,9 @@ class ViewExpense extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            ExpenseActions::validate(),
+            ExpenseActions::reject(),
+            ExpenseActions::recordPayment(),
             EditAction::make()
                 ->label('Mettre à jour')
                 ->icon(Heroicon::OutlinedPencilSquare)

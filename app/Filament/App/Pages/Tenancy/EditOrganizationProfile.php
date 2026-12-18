@@ -157,6 +157,10 @@ class EditOrganizationProfile extends EditTenantProfile
                         TextEntry::make('fiscal_year_start')
                             ->label('Début de l’année fiscale')
                             ->formatStateUsing(fn (int $state): string => ucfirst(Carbon::createFromDate(2000, $state, 1)->translatedFormat('F'))),
+                        TextEntry::make('settings.finance.validation_threshold_gnf')
+                            ->label('Seuil de validation des dépenses')
+                            ->formatStateUsing(fn ($state): string => is_numeric($state) && (int) $state > 0 ? number_format((int) $state, 0, ',', ' ').' GNF : au-delà, la direction valide' : 'Aucun')
+                            ->placeholder('Aucun : le chef de projet ou le responsable financier valide toutes les dépenses'),
                     ]),
 
                 Section::make('Notifications')
@@ -292,6 +296,11 @@ class EditOrganizationProfile extends EditTenantProfile
                         ])
                         ->default(1)
                         ->required(),
+                    TextInput::make('settings.finance.validation_threshold_gnf')
+                        ->label('Seuil de validation des dépenses (GNF)')
+                        ->helperText('Au-delà de ce montant, seule la direction peut valider une dépense. Laisser vide : pas de seuil.')
+                        ->numeric()
+                        ->minValue(1),
                 ]),
 
             Section::make('Notifications')
