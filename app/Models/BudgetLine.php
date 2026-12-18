@@ -8,6 +8,7 @@ use App\Enums\ExpenseKind;
 use App\Enums\ExpenseStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
+use App\Support\Money;
 use Database\Factories\BudgetLineFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string $project_id
  * @property string|null $budget_category_id
  * @property string $label
- * @property int $amount_gnf
+ * @property int $amount
  * @property int $threshold_percent
  * @property Carbon|null $alert_notified_at
  */
@@ -54,7 +55,7 @@ class BudgetLine extends Model
     protected function casts(): array
     {
         return [
-            'amount_gnf' => 'integer',
+            'amount' => 'integer',
             'threshold_percent' => 'integer',
             'alert_notified_at' => 'datetime',
         ];
@@ -66,7 +67,7 @@ class BudgetLine extends Model
         return (int) $this->expenses()
             ->where('kind', ExpenseKind::Realisee->value)
             ->where('status', ExpenseStatus::Validee->value)
-            ->sum('amount_gnf');
+            ->sum('amount');
     }
 
     public function committed(): int
@@ -74,7 +75,7 @@ class BudgetLine extends Model
         return (int) $this->expenses()
             ->where('kind', ExpenseKind::Engagement->value)
             ->where('status', ExpenseStatus::Validee->value)
-            ->sum('amount_gnf');
+            ->sum('amount');
     }
 
     /**
@@ -88,8 +89,8 @@ class BudgetLine extends Model
             ->where('status', ExpenseStatus::Validee->value)
             ->select('id');
 
-        return (int) ExpensePayment::query()->whereIn('expense_id', $validated())->sum('amount_gnf')
-            + (int) AdvanceSettlement::query()->whereIn('expense_id', $validated())->sum('amount_gnf');
+        return (int) ExpensePayment::query()->whereIn('expense_id', $validated())->sum('amount')
+            + (int) AdvanceSettlement::query()->whereIn('expense_id', $validated())->sum('counter_amount');
     }
 
     /** Reste à payer = réalisé − payé. */
@@ -101,17 +102,17 @@ class BudgetLine extends Model
     /** Montant des demandes de dépense en attente de validation. */
     public function pendingRequests(): int
     {
-        return (int) $this->expenses()->where('status', ExpenseStatus::Demandee->value)->sum('amount_gnf');
+        return (int) $this->expenses()->where('status', ExpenseStatus::Demandee->value)->sum('amount');
     }
 
     public function available(): int
     {
-        return $this->amount_gnf - $this->spent() - $this->committed();
+        return $this->amount - $this->spent() - $this->committed();
     }
 
     public function consumptionRate(): ?float
     {
-        return $this->amount_gnf > 0 ? $this->spent() / $this->amount_gnf : null;
+        return $this->amount > 0 ? $this->spent() / $this->amount : null;
     }
 
     public function isOverThreshold(): bool
@@ -123,7 +124,7 @@ class BudgetLine extends Model
 
     public function isOverspent(): bool
     {
-        return $this->spent() > $this->amount_gnf;
+        return $this->spent() > $this->amount;
     }
 
     /** @return BelongsTo<Project, $this> */
@@ -148,5 +149,16 @@ class BudgetLine extends Model
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);
+    }
+
+    /** Devise du budget : celle du projet. */
+    public function currency(): string
+    {
+        return $this->project instanceof Project ? $this->project->currency : 'GNF';
+    }
+
+    public function money(int $minor): string
+    {
+        return Money::format($minor, $this->currency());
     }
 }

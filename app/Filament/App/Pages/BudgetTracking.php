@@ -8,6 +8,7 @@ use App\Exports\BudgetStateExport;
 use App\Models\BudgetLine;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Money;
 use App\Support\ProjectFinance;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -85,7 +86,7 @@ class BudgetTracking extends Page
         $lines = $this->lines();
 
         return [
-            'budget' => (int) $lines->sum('amount_gnf'),
+            'budget' => (int) $lines->sum('amount'),
             'committed' => (int) $lines->sum(fn (BudgetLine $l): int => $l->committed()),
             'spent' => (int) $lines->sum(fn (BudgetLine $l): int => $l->spent()),
             'paid' => (int) $lines->sum(fn (BudgetLine $l): int => $l->paid()),
@@ -106,6 +107,17 @@ class BudgetTracking extends Page
         }
 
         return ProjectFinance::for($this->projectId);
+    }
+
+    /** Devise du budget du projet choisi. */
+    public function currency(): string
+    {
+        return (string) (Project::query()->whereKey($this->projectId)->value('currency') ?? 'GNF');
+    }
+
+    public function money(int $minor): string
+    {
+        return Money::format($minor, $this->currency(), false);
     }
 
     public function export(): ?BinaryFileResponse

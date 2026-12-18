@@ -6,9 +6,13 @@ namespace App\Filament\App\Resources\Expenses\Schemas;
 
 use App\Actions\Expenses\ExpenseWorkflow;
 use App\Enums\ExpenseStatus;
+use App\Enums\RateSource;
 use App\Filament\App\Resources\Advances\AdvanceResource;
 use App\Models\Expense;
+use App\Models\ExpensePayment;
+use App\Support\Money;
 use App\Support\PrivateMedia;
+use App\Support\RateResolver;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -29,11 +33,26 @@ class ExpenseInfolist
                 ->schema([
                     TextEntry::make('label')->label('Objet')->weight('semibold')->columnSpan(2),
                     TextEntry::make('status')->label('État')->badge(),
-                    TextEntry::make('amount_gnf')
+                    TextEntry::make('original_amount')
                         ->label('Montant')
                         ->weight('semibold')
-                        ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', ' ').' GNF'),
+                        ->formatStateUsing(fn (int $state, Expense $record): string => $record->originalMoney($state))
+                        ->helperText(fn (Expense $record): ?string => $record->isConverted()
+                            ? 'soit '.$record->money($record->amount).' dans la devise du projet'
+                            : null),
                     TextEntry::make('spent_on')->label('Date')->date('d/m/Y'),
+                    TextEntry::make('conversion')
+                        ->label('Taux figé')
+                        ->visible(fn (Expense $record): bool => $record->isConverted())
+                        ->state(fn (Expense $record): string => Money::describeRate($record->rate, $record->original_currency, $record->projectCurrency()))
+                        ->helperText(fn (Expense $record): string => $record->rate_source->label().($record->rate_date ? ' · '.$record->rate_date->format('d/m/Y') : ''))
+                        ->columnSpan(2),
+                    TextEntry::make('gap')
+                        ->label('Au taux de référence du mois')
+                        ->visible(fn (Expense $record): bool => $record->isConverted() && self::referenceGap($record) !== null)
+                        ->state(fn (Expense $record): ?string => self::referenceGap($record))
+                        ->helperText('Écart de change affiché pour information, jamais comptabilisé.')
+                        ->columnSpan(2),
                 ]),
 
             Section::make('Rattachement')
@@ -84,16 +103,16 @@ class ExpenseInfolist
                 ->schema([
                     TextEntry::make('paid')
                         ->label('Payé')
-                        ->state(fn (Expense $record): string => number_format($record->paidAmount(), 0, ',', ' ').' GNF')
+                        ->state(fn (Expense $record): string => $record->money($record->paidAmount()))
                         ->helperText(fn (Expense $record): ?string => $record->settledAmount() > 0
-                            ? 'dont '.number_format($record->settledAmount(), 0, ',', ' ').' GNF réglés par l’avance (sans nouveau décaissement)'
+                            ? 'dont '.$record->money($record->settledAmount()).' réglés par l’avance (sans nouveau décaissement)'
                             : null),
                     TextEntry::make('remaining')
                         ->label('Reste à payer')
                         ->weight('semibold')
                         ->color(fn (Expense $record): string => $record->remainingToPay() > 0 ? 'warning' : 'success')
                         ->state(fn (Expense $record): string => $record->remainingToPay() > 0
-                            ? number_format($record->remainingToPay(), 0, ',', ' ').' GNF'
+                            ? $record->originalMoney($record->remainingToPayOriginal()).($record->isConverted() ? ' (soit '.$record->money($record->remainingToPay()).')' : '')
                             : 'Entièrement payée'),
                     RepeatableEntry::make('payments')
                         ->label('Paiements constatés')
@@ -102,7 +121,7 @@ class ExpenseInfolist
                         ->columnSpanFull()
                         ->schema([
                             TextEntry::make('paid_on')->label('Date')->date('d/m/Y'),
-                            TextEntry::make('amount_gnf')->label('Montant')->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', ' ').' GNF'),
+                            TextEntry::make('original_amount')->label('Montant')->formatStateUsing(fn (int $state, ExpensePayment $record): string => $record->expense instanceof Expense ? $record->expense->originalMoney($state) : (string) $state),
                             TextEntry::make('method')->label('Mode'),
                             TextEntry::make('reference')->label('Référence')->placeholder('—'),
                         ]),
@@ -120,5 +139,27 @@ class ExpenseInfolist
                         ->placeholder('Aucun justificatif joint.'),
                 ]),
         ]);
+    }
+
+    /**
+     * Ce que vaudrait la dépense au taux mensuel de référence, et l'écart
+     * avec la contre-valeur figée (CDC v2.5 §6.6 : affiché, pas comptabilisé).
+     */
+    private static function referenceGap(Expense $record): ?string
+    {
+        if ($record->rate_source === RateSource::Reference) {
+            return null;
+        }
+
+        $quote = RateResolver::reference($record->organization_id, $record->original_currency, $record->projectCurrency(), $record->spent_on);
+
+        if ($quote === null) {
+            return null;
+        }
+
+        $atReference = Money::convert($record->original_amount, $record->original_currency, $record->projectCurrency(), $quote->rate);
+        $gap = $record->amount - $atReference;
+
+        return $record->money($atReference).' · écart '.($gap >= 0 ? '+' : '−').$record->money(abs($gap));
     }
 }

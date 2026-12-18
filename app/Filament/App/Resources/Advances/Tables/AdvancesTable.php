@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\App\Resources\Advances\Tables;
 
-use App\Actions\Advances\AdvanceWorkflow;
 use App\Enums\AdvanceStatus;
 use App\Filament\App\Resources\Advances\AdvanceResource;
 use App\Models\Advance;
@@ -23,11 +22,11 @@ class AdvancesTable
                 TextColumn::make('purpose')->label('Objet')->searchable()->wrap()
                     ->description(fn (Advance $record): ?string => $record->beneficiary?->getFilamentName()),
                 TextColumn::make('project.title')->label('Projet')->wrap(),
-                TextColumn::make('amount_requested_gnf')->label('Demandé (GNF)')->numeric(thousandsSeparator: ' ')->sortable(),
+                TextColumn::make('amount_requested')->label('Demandé')->formatStateUsing(fn (int $state, Advance $record): string => $record->money($state))->sortable(),
                 TextColumn::make('status')->label('État')->badge(),
                 TextColumn::make('remaining')
                     ->label('Reste à justifier')
-                    ->state(fn (Advance $record): ?string => $record->isDisbursed() ? AdvanceWorkflow::gnf($record->remainingToJustify()) : null)
+                    ->state(fn (Advance $record): ?string => $record->isDisbursed() ? $record->money($record->remainingToJustify()) : null)
                     ->badge()
                     ->color(fn (Advance $record): string => $record->isOverdue() ? 'danger' : 'warning')
                     ->description(fn (Advance $record): ?string => $record->isOverdue() ? 'En retard' : null)

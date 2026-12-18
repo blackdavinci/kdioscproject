@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\Projects\Schemas;
 
 use App\Models\Project;
+use App\Support\Money;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -35,6 +36,15 @@ class ProjectInfolist
                 ->schema([
                     TextEntry::make('description')->label('Description')->placeholder('—'),
                     TextEntry::make('target_groups')->label('Groupes cibles')->placeholder('—'),
+                ]),
+
+            Section::make('Devise du budget')
+                ->columnSpanFull()
+                ->columns(2)
+                ->schema([
+                    TextEntry::make('currency')->label('Devise du budget')
+                        ->formatStateUsing(fn (string $state): string => Money::CURRENCIES[$state] ?? $state),
+                    TextEntry::make('rate_method')->label('Conversion des autres devises'),
                 ]),
 
             Section::make('Bailleurs et montants')

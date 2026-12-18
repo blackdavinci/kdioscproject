@@ -12,6 +12,8 @@ use App\Models\Expense;
 use App\Models\ExpensePayment;
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\Conversion;
+use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -30,19 +32,41 @@ use Illuminate\Validation\ValidationException;
  */
 final class ExpenseWorkflow
 {
-    /** Seuil de validation de l'organisation, en GNF ; null = pas de seuil. */
+    /**
+     * Seuil de validation de l'organisation, saisi en unités de sa devise et
+     * rendu en plus petite unité ; null = pas de seuil.
+     */
     public static function threshold(?Organization $organization): ?int
     {
-        $value = data_get($organization?->settings, 'finance.validation_threshold_gnf');
+        $value = data_get($organization?->settings, 'finance.validation_threshold');
 
-        return is_numeric($value) && (int) $value > 0 ? (int) $value : null;
+        return $organization instanceof Organization && is_numeric($value) && (float) $value > 0
+            ? Money::toMinor($value, $organization->currency ?: 'GNF')
+            : null;
+    }
+
+    /**
+     * Un montant dépasse-t-il le seuil ? Il est ramené dans la devise de
+     * l'organisation ; faute de taux pour le faire, on le considère au-dessus
+     * (la direction valide) plutôt que de laisser passer.
+     */
+    public static function exceedsThreshold(string $organizationId, int $minor, string $currency, Carbon|string|null $date = null): bool
+    {
+        $organization = Organization::find($organizationId);
+        $threshold = self::threshold($organization);
+
+        if ($threshold === null || ! $organization instanceof Organization) {
+            return false;
+        }
+
+        $inOrgCurrency = Conversion::toOrganization($minor, $currency, $organization, $date);
+
+        return $inOrgCurrency === null || $inOrgCurrency > $threshold;
     }
 
     public static function isAboveThreshold(Expense $expense): bool
     {
-        $threshold = self::threshold(Organization::find($expense->organization_id));
-
-        return $threshold !== null && $expense->amount_gnf > $threshold;
+        return self::exceedsThreshold($expense->organization_id, $expense->original_amount, $expense->original_currency, $expense->spent_on);
     }
 
     /** Raison pour laquelle $user ne peut pas décider de la dépense, ou null s'il le peut. */
@@ -123,13 +147,17 @@ final class ExpenseWorkflow
     {
         return $user->hasAnyRole(['admin', 'responsable_financier'])
             && $expense->isValidated()
-            && $expense->remainingToPay() > 0;
+            && $expense->remainingToPayOriginal() > 0;
     }
 
+    /**
+     * Constate un paiement, en devise d'origine de la dépense ($amount en plus
+     * petite unité). Sa contre-valeur est calculée au taux figé de la dépense.
+     */
     public static function recordPayment(Expense $expense, User $user, int $amount, Carbon|string $paidOn, ExpensePaymentMethod|string $method, ?string $reference = null): ExpensePayment
     {
         if (! $user->hasAnyRole(['admin', 'responsable_financier'])) {
-            throw ValidationException::withMessages(['amount_gnf' => 'Seul le responsable financier peut constater un paiement.']);
+            throw ValidationException::withMessages(['amount' => 'Seul le responsable financier peut constater un paiement.']);
         }
 
         return DB::transaction(function () use ($expense, $user, $amount, $paidOn, $method, $reference): ExpensePayment {
@@ -138,18 +166,19 @@ final class ExpenseWorkflow
             $locked = Expense::query()->whereKey($expense->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->isValidated()) {
-                throw ValidationException::withMessages(['amount_gnf' => 'Seule une dépense validée peut être payée.']);
+                throw ValidationException::withMessages(['amount' => 'Seule une dépense validée peut être payée.']);
             }
 
-            $remaining = $locked->remainingToPay();
+            $remaining = $locked->remainingToPayOriginal();
 
             if ($amount <= 0 || $amount > $remaining) {
-                throw ValidationException::withMessages(['amount_gnf' => 'Le montant doit être compris entre 1 et '.number_format($remaining, 0, ',', ' ').' GNF (reste à payer).']);
+                throw ValidationException::withMessages(['amount' => 'Le montant doit être compris entre 1 et '.Money::format($remaining, $locked->original_currency, false).' '.$locked->original_currency.' (reste à payer).']);
             }
 
             return $locked->payments()->create([
                 'organization_id' => $locked->organization_id,
-                'amount_gnf' => $amount,
+                'original_amount' => $amount,
+                'amount' => $locked->counterFor($amount),
                 'paid_on' => Carbon::parse($paidOn)->toDateString(),
                 'method' => $method instanceof ExpensePaymentMethod ? $method : ExpensePaymentMethod::from($method),
                 'reference' => filled($reference) ? $reference : null,
@@ -174,12 +203,12 @@ final class ExpenseWorkflow
 
     public static function notifyValidators(Expense $expense): void
     {
-        $amount = number_format($expense->amount_gnf, 0, ',', ' ');
+        $amount = Money::format($expense->original_amount, $expense->original_currency);
 
         foreach (self::validators($expense) as $validator) {
             Notification::make()
                 ->title('Dépense à valider')
-                ->body("« {$expense->label} » · {$amount} GNF")
+                ->body("« {$expense->label} » · {$amount}")
                 ->icon('heroicon-o-receipt-percent')
                 ->warning()
                 ->actions([

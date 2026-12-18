@@ -35,7 +35,7 @@ final class RemindOverdueAdvances
                     }
 
                     app(PermissionRegistrar::class)->setPermissionsTeamId($advance->organization_id);
-                    $body = "« {$advance->purpose} » : ".AdvanceWorkflow::gnf($advance->remainingToJustify())
+                    $body = "« {$advance->purpose} » : ".$advance->money($advance->remainingToJustify())
                         .' restent à justifier ou à rembourser depuis le '.$advance->justify_by?->format('d/m/Y').'.';
 
                     $recipients = AdvanceWorkflow::financeTeam($advance);

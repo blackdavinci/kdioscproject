@@ -12,7 +12,9 @@ use App\Filament\App\Resources\Expenses\Schemas\ExpenseForm;
 use App\Filament\App\Resources\Expenses\Schemas\ExpenseInfolist;
 use App\Filament\App\Resources\Expenses\Tables\ExpensesTable;
 use App\Models\Expense;
+use App\Models\Project;
 use App\Models\User;
+use App\Support\Conversion;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Resources\Resource;
@@ -93,6 +95,29 @@ class ExpenseResource extends Resource
 
         return $query->where(fn (Builder $q): Builder => $q->where('recorded_by', $user->id)
             ->orWhereHas('project.members', fn (Builder $m): Builder => $m->where('user_id', $user->id)));
+    }
+
+    /**
+     * Fige la contre-valeur en devise du projet et le taux (RM-09) à partir
+     * du montant d'origine saisi.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function freezeConversion(array $data): array
+    {
+        $project = Project::query()->whereKey($data['project_id'])->firstOrFail();
+        $manual = $data['manual_rate'] ?? null;
+        unset($data['manual_rate']);
+
+        return [...$data, ...Conversion::freeze(
+            $project,
+            (string) $data['original_currency'],
+            (int) $data['original_amount'],
+            $data['spent_on'],
+            is_numeric($manual) ? $manual : null,
+            'data.manual_rate',
+        )];
     }
 
     /** Une demande se corrige tant qu'elle n'est pas traitée, par son auteur ou l'admin. */

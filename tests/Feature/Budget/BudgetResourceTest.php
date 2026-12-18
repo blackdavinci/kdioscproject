@@ -41,14 +41,14 @@ beforeEach(function (): void {
 it('enregistre une demande de dépense, qui ne compte qu’une fois validée (RGB-04)', function (): void {
     $me = bootBudget($this->org, 'responsable_financier');
     $project = Project::factory()->create(['organization_id' => $this->org->id]);
-    $line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id, 'amount_gnf' => 1_000_000]);
+    $line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id, 'amount' => 1_000_000]);
 
     Livewire::test(CreateExpense::class)
         ->fillForm([
             'project_id' => $project->id,
             'budget_line_id' => $line->id,
             'label' => 'Achat de fournitures',
-            'amount_gnf' => 300_000,
+            'original_amount' => 300_000,
             'spent_on' => now()->toDateString(),
             'justificatif' => [UploadedFile::fake()->createWithContent('facture.pdf', "%PDF-1.4\n%%EOF")],
         ])

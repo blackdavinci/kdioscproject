@@ -94,6 +94,7 @@ class ProjectResource extends Resource
             RelationManagers\ZonesRelationManager::class,
             RelationManagers\SharesRelationManager::class,
             RelationManagers\StatusChangesRelationManager::class,
+            RelationManagers\FundTransfersRelationManager::class,
         ];
     }
 

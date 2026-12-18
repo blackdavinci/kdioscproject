@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $organization_id
  * @property string $advance_id
  * @property string $expense_id
- * @property int $amount_gnf
+ * @property int $amount Montant imputé, en devise de l'avance (= celle de la dépense).
+ * @property int $counter_amount Contre-valeur en devise du projet, au taux de la dépense.
  */
 class AdvanceSettlement extends Model
 {
@@ -28,7 +29,7 @@ class AdvanceSettlement extends Model
 
     protected function casts(): array
     {
-        return ['amount_gnf' => 'integer'];
+        return ['amount' => 'integer', 'counter_amount' => 'integer'];
     }
 
     /** @return BelongsTo<Advance, $this> */

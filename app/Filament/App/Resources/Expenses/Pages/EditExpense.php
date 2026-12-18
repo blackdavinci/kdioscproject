@@ -12,6 +12,15 @@ class EditExpense extends EditRecord
 {
     protected static string $resource = ExpenseResource::class;
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        return ExpenseResource::freezeConversion($data);
+    }
+
     protected function getHeaderActions(): array
     {
         return [

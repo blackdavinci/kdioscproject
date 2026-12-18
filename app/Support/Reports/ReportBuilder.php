@@ -12,6 +12,7 @@ use App\Models\BudgetLine;
 use App\Models\Indicator;
 use App\Models\Project;
 use App\Models\ResultFramework;
+use App\Support\Money;
 use Illuminate\Support\Carbon;
 
 /**
@@ -133,31 +134,34 @@ class ReportBuilder
         $projectCode = (string) (Project::query()->whereKey($projectId)->value('code') ?? $projectId);
         $lines = BudgetLine::query()->where('project_id', $projectId)->with('category')->orderBy('label')->get();
 
+        $currency = (string) (Project::query()->whereKey($projectId)->value('currency') ?? 'GNF');
+        $m = fn (int $minor): string => Money::format($minor, $currency, false);
+
         $rows = $lines->map(fn (BudgetLine $l): array => [
             (string) data_get($l, 'category.name', '—'),
             $l->label,
-            $l->amount_gnf,
-            $l->committed(),
-            $l->spent(),
-            $l->available(),
+            $m($l->amount),
+            $m($l->committed()),
+            $m($l->spent()),
+            $m($l->available()),
             $l->consumptionRate() !== null ? round($l->consumptionRate() * 100).' %' : '—',
         ])->all();
 
         $rows[] = [
             'TOTAL',
             '',
-            (int) $lines->sum('amount_gnf'),
-            (int) $lines->sum(fn (BudgetLine $l): int => $l->committed()),
-            (int) $lines->sum(fn (BudgetLine $l): int => $l->spent()),
-            (int) $lines->sum(fn (BudgetLine $l): int => $l->available()),
+            $m((int) $lines->sum('amount')),
+            $m((int) $lines->sum(fn (BudgetLine $l): int => $l->committed())),
+            $m((int) $lines->sum(fn (BudgetLine $l): int => $l->spent())),
+            $m((int) $lines->sum(fn (BudgetLine $l): int => $l->available())),
             '',
         ];
 
         return [
             'title' => 'Rapport financier',
             'subtitle' => $projectTitle,
-            'meta' => ['Devise' => 'GNF', 'Lignes' => (string) $lines->count()],
-            'headings' => ['Rubrique', 'Ligne', 'Budget', 'Engagé', 'Dépensé', 'Disponible', 'Conso'],
+            'meta' => ['Devise' => $currency, 'Lignes' => (string) $lines->count()],
+            'headings' => ['Rubrique', 'Ligne', 'Budget', 'Engagé', 'Réalisé', 'Disponible', 'Conso'],
             'rows' => $rows,
             'filename' => 'rapport-financier-'.$projectCode,
         ];

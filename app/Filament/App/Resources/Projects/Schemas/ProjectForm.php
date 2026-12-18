@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\App\Resources\Projects\Schemas;
 
+use App\Enums\RateMethod;
 use App\Models\Donor;
 use App\Models\Project;
+use App\Support\Money;
 use App\Tenancy\TenantContext;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -81,6 +84,26 @@ class ProjectForm
                                 ->preload()
                                 ->searchable()
                                 ->columnSpanFull(),
+                        ]),
+
+                    Fieldset::make('Devise du budget')
+                        ->columns(2)
+                        ->schema([
+                            Select::make('currency')
+                                ->label('Devise du budget')
+                                ->options(Money::CURRENCIES)
+                                ->default(fn (): string => Filament::getTenant()?->getAttribute('currency') ?: 'GNF')
+                                ->helperText(fn (?Project $record): string => $record?->hasFinancialRecords()
+                                    ? 'Le budget a déjà des montants : la devise ne change plus.'
+                                    : 'Celle du financement principal : le budget, les dépenses et les rapports seront tenus dans cette devise.')
+                                ->disabled(fn (?Project $record): bool => $record?->hasFinancialRecords() ?? false)
+                                ->required(),
+                            Select::make('rate_method')
+                                ->label('Conversion des dépenses faites dans une autre devise')
+                                ->options(RateMethod::class)
+                                ->default(RateMethod::Transfert)
+                                ->helperText('Le taux est figé sur chaque opération ; changer de méthode ne modifie pas les opérations passées.')
+                                ->required(),
                         ]),
 
                     Fieldset::make('Bailleurs et montants')

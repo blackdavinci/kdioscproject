@@ -51,7 +51,7 @@ beforeEach(function (): void {
     app(TenantContext::class)->set($this->org->id);
 
     $this->project = Project::factory()->create(['organization_id' => $this->org->id]);
-    $this->line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $this->project->id, 'amount_gnf' => 10_000_000]);
+    $this->line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $this->project->id, 'amount' => 10_000_000]);
 
     $this->agent = expenseUser($this->org, 'agent_terrain');
     $this->chef = expenseUser($this->org, 'chef_projet');
@@ -64,7 +64,7 @@ beforeEach(function (): void {
         'organization_id' => $this->org->id,
         'project_id' => $this->project->id,
         'budget_line_id' => $this->line->id,
-        'amount_gnf' => $amount,
+        'amount' => $amount,
         'recorded_by' => $by->id,
     ]);
 });
@@ -125,7 +125,7 @@ it('fait valider par le chef de projet du projet ou le responsable financier', f
 });
 
 it('réserve la validation à la direction au-delà du seuil', function (): void {
-    $this->org->update(['settings' => ['finance' => ['validation_threshold_gnf' => 5_000_000]]]);
+    $this->org->update(['settings' => ['finance' => ['validation_threshold' => 5_000_000]]]);
     $big = ($this->request)($this->agent, 8_000_000);
     $small = ($this->request)($this->agent, 1_000_000);
 
@@ -177,12 +177,16 @@ it('constate des paiements partiels sans jamais dépasser le montant', function 
     actAsForExpense($this->financier, $this->org);
     Livewire::test(ViewExpense::class, ['record' => $expense->getRouteKey()])
         ->callAction('recordPayment', data: [
-            'amount_gnf' => 1_200_000,
+            'amount' => 1_200_000,
             'paid_on' => now()->toDateString(),
             'method' => ExpensePaymentMethod::Cheque->value,
             'reference' => 'CHQ-0042',
         ])
         ->assertHasNoActionErrors()
+        ->assertRedirect(ExpenseResource::getUrl('view', ['record' => $expense], panel: 'app', tenant: $this->org));
+
+    // La fiche rechargée montre le paiement.
+    Livewire::test(ViewExpense::class, ['record' => $expense->getRouteKey()])
         ->assertSee('CHQ-0042');
 
     $expense->refresh();

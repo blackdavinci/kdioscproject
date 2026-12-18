@@ -26,7 +26,7 @@ class BudgetLineFactory extends Factory
             'organization_id' => $project->organization_id,
             'project_id' => $project->id,
             'label' => fake()->sentence(3),
-            'amount_gnf' => fake()->numberBetween(1_000_000, 500_000_000),
+            'amount' => fake()->numberBetween(1_000_000, 500_000_000),
             'threshold_percent' => 80,
         ];
     }

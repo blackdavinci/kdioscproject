@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\App\Resources\BudgetLines\Schemas;
 
+use App\Filament\Support\MoneyField;
 use App\Models\BudgetCategory;
 use App\Models\Donor;
 use App\Models\Project;
@@ -29,6 +30,7 @@ class BudgetLineForm
                                 ->label('Projet')
                                 ->options(fn (): array => Project::query()->orderBy('title')->pluck('title', 'id')->all())
                                 ->searchable()
+                                ->live()
                                 ->required(),
                             Select::make('budget_category_id')
                                 ->label('Rubrique')
@@ -48,10 +50,7 @@ class BudgetLineForm
                     Fieldset::make('Montant et seuil')
                         ->columns(2)
                         ->schema([
-                            TextInput::make('amount_gnf')
-                                ->label('Montant budgété (GNF)')
-                                ->numeric()
-                                ->minValue(0)
+                            MoneyField::make('amount', 'Montant budgété', MoneyField::projectCurrency(), positive: false)
                                 ->required(),
                             TextInput::make('threshold_percent')
                                 ->label('Seuil d’alerte (%)')
@@ -75,10 +74,7 @@ class BudgetLineForm
                                         ->options(fn (): array => Donor::query()->orderBy('name')->pluck('name', 'id')->all())
                                         ->searchable()
                                         ->required(),
-                                    TextInput::make('amount_gnf')
-                                        ->label('Montant (GNF)')
-                                        ->numeric()
-                                        ->minValue(0)
+                                    MoneyField::make('amount', 'Montant', MoneyField::projectCurrency('../../project_id'), positive: false)
                                         ->required(),
                                 ])
                                 ->addActionLabel('Ajouter un bailleur')

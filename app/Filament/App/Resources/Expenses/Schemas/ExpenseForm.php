@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\Expenses\Schemas;
 
 use App\Filament\App\Resources\Expenses\ExpenseResource;
+use App\Filament\Support\MoneyField;
 use App\Models\Activity;
 use App\Models\BudgetLine;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Conversion;
+use App\Support\Money;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -57,16 +61,21 @@ class ExpenseForm
                                 ->required()
                                 ->maxLength(255)
                                 ->columnSpanFull(),
-                            TextInput::make('amount_gnf')
-                                ->label('Montant (GNF)')
-                                ->numeric()
-                                ->minValue(1)
+                            Select::make('original_currency')
+                                ->label('Devise payée')
+                                ->options(Money::CURRENCIES)
+                                ->default(fn (): string => Filament::getTenant()?->getAttribute('currency') ?: 'GNF')
+                                ->live()
+                                ->required(),
+                            MoneyField::make('original_amount', 'Montant', fn (Get $get): string => (string) ($get('original_currency') ?: 'GNF'))
                                 ->required(),
                             DatePicker::make('spent_on')
                                 ->label('Date de la dépense')
                                 ->native(false)
                                 ->default(now())
+                                ->live()
                                 ->required(),
+                            ...self::rateFields(),
                             SpatieMediaLibraryFileUpload::make('justificatif')
                                 ->label('Justificatif')
                                 ->collection('justificatif')
@@ -95,5 +104,42 @@ class ExpenseForm
             ->orderBy('title')
             ->pluck('title', 'id')
             ->all();
+    }
+
+    /**
+     * Taux de conversion vers la devise du projet, quand la dépense est payée
+     * dans une autre devise (RM-09). Le taux trouvé est proposé ; on peut en
+     * saisir un autre, qui sera alors figé comme « taux saisi ».
+     *
+     * @return array<int, TextEntry|TextInput>
+     */
+    public static function rateFields(string $currencyField = 'original_currency', string $dateField = 'spent_on'): array
+    {
+        $project = fn (Get $get): ?Project => filled($get('project_id')) ? Project::query()->whereKey($get('project_id'))->first() : null;
+        $differs = fn (Get $get): bool => ($p = $project($get)) instanceof Project && filled($get($currencyField)) && $get($currencyField) !== $p->currency;
+
+        return [
+            TextEntry::make('rate_found')
+                ->label('Taux de conversion')
+                ->visible($differs)
+                ->state(function (Get $get) use ($project, $currencyField, $dateField): string {
+                    $p = $project($get);
+
+                    if (! $p instanceof Project) {
+                        return '—';
+                    }
+
+                    return Conversion::suggestion($p, (string) $get($currencyField), $get($dateField) ?: now())
+                        ?? 'Aucun taux trouvé pour cette date : saisissez-le ci-contre.';
+                })
+                ->helperText(fn (Get $get): string => 'Le budget du projet est en '.$project($get)?->currency.'. Le taux est figé sur la dépense.'),
+            TextInput::make('manual_rate')
+                ->label(fn (Get $get): string => 'Autre taux : 1 '.$project($get)?->currency.' = combien de '.$get($currencyField).' ?')
+                ->helperText('Laisser vide pour utiliser le taux trouvé.')
+                ->numeric()
+                ->minValue(0.000001)
+                ->visible($differs)
+                ->dehydrated(),
+        ];
     }
 }

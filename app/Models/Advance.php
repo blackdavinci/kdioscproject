@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Enums\AdvanceStatus;
 use App\Enums\ExpensePaymentMethod;
 use App\Enums\ExpenseStatus;
+use App\Enums\RateSource;
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -22,19 +24,25 @@ use Illuminate\Support\Carbon;
  * @property string $project_id
  * @property string $beneficiary_id
  * @property string $purpose
- * @property int $amount_requested_gnf
+ * @property int $amount_requested Montants de l'avance dans sa devise (plus petite unité).
+ * @property string $currency Devise de l'avance (souvent la devise locale).
+ * @property string|null $rate Unités de devise du projet pour 1 unité de la devise de l'avance, figé au versement.
+ * @property Carbon|null $rate_date
+ * @property RateSource|null $rate_source
+ * @property int $disbursed_counter Versé, en devise du projet.
+ * @property int $refunded_counter Remboursé, en devise du projet.
  * @property AdvanceStatus $status
  * @property string|null $requested_by
  * @property string|null $decided_by
  * @property Carbon|null $decided_at
  * @property string|null $rejection_reason
- * @property int $disbursed_gnf
+ * @property int $disbursed
  * @property Carbon|null $disbursed_on
  * @property ExpensePaymentMethod|null $disbursement_method
  * @property string|null $disbursement_reference
  * @property string|null $disbursed_by
  * @property Carbon|null $justify_by
- * @property int $refunded_gnf
+ * @property int $refunded
  * @property Carbon|null $refunded_on
  * @property string|null $refund_reference
  * @property Carbon|null $closed_at
@@ -48,17 +56,24 @@ class Advance extends TenantModel
 
     protected $attributes = [
         'status' => 'demandee',
-        'disbursed_gnf' => 0,
-        'refunded_gnf' => 0,
+        'disbursed' => 0,
+        'refunded' => 0,
+        'disbursed_counter' => 0,
+        'refunded_counter' => 0,
+        'currency' => 'GNF',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => AdvanceStatus::class,
-            'amount_requested_gnf' => 'integer',
-            'disbursed_gnf' => 'integer',
-            'refunded_gnf' => 'integer',
+            'amount_requested' => 'integer',
+            'disbursed' => 'integer',
+            'refunded' => 'integer',
+            'disbursed_counter' => 'integer',
+            'refunded_counter' => 'integer',
+            'rate_date' => 'date',
+            'rate_source' => RateSource::class,
             'disbursement_method' => ExpensePaymentMethod::class,
             'decided_at' => 'datetime',
             'disbursed_on' => 'date',
@@ -118,22 +133,50 @@ class Advance extends TenantModel
     /** Justifié : montant imputé sur l'avance par les justifications acceptées. */
     public function justifiedAmount(): int
     {
-        return (int) $this->settlements()->sum('amount_gnf');
+        return (int) $this->settlements()->sum('amount');
     }
 
     /** Reste à justifier = versé − justifié − remboursé. */
     public function remainingToJustify(): int
     {
-        if ($this->disbursed_gnf === 0) {
+        if ($this->disbursed === 0) {
             return 0;
         }
 
-        return max(0, $this->disbursed_gnf - $this->justifiedAmount() - $this->refunded_gnf);
+        return max(0, $this->disbursed - $this->justifiedAmount() - $this->refunded);
     }
 
     public function pendingJustificationsAmount(): int
     {
-        return (int) $this->justifications()->where('status', ExpenseStatus::Demandee->value)->sum('amount_gnf');
+        return (int) $this->justifications()->where('status', ExpenseStatus::Demandee->value)->sum('original_amount');
+    }
+
+    /** Montant dans la devise de l'avance. */
+    public function money(int $minor): string
+    {
+        return Money::format($minor, $this->currency);
+    }
+
+    public function isConverted(): bool
+    {
+        return $this->currency !== $this->projectCurrency();
+    }
+
+    public function projectCurrency(): string
+    {
+        return $this->project instanceof Project ? $this->project->currency : $this->currency;
+    }
+
+    /** Contre-valeur en devise du projet, au taux figé du versement. */
+    public function counter(int $minor): int
+    {
+        return Money::convert($minor, $this->currency, $this->projectCurrency(), $this->rate ?? 1);
+    }
+
+    /** Reste à justifier, en devise du projet. */
+    public function remainingCounter(): int
+    {
+        return $this->counter($this->remainingToJustify());
     }
 
     public function isDisbursed(): bool

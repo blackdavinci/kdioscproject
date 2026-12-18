@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $organization_id
  * @property string $budget_line_id
  * @property string $donor_id
- * @property int $amount_gnf
+ * @property int $amount
  */
 class BudgetLineAllocation extends Model
 {
@@ -28,7 +28,7 @@ class BudgetLineAllocation extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['amount_gnf' => 'integer'];
+        return ['amount' => 'integer'];
     }
 
     /** @return BelongsTo<BudgetLine, $this> */

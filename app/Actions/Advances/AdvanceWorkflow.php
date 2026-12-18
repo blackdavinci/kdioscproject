@@ -9,13 +9,16 @@ use App\Enums\AdvanceStatus;
 use App\Enums\ExpenseKind;
 use App\Enums\ExpensePaymentMethod;
 use App\Enums\ExpenseStatus;
+use App\Enums\RateSource;
 use App\Filament\App\Resources\Advances\AdvanceResource;
 use App\Models\Advance;
 use App\Models\AdvanceSettlement;
 use App\Models\BudgetLine;
 use App\Models\Expense;
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\User;
+use App\Support\Conversion;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -64,9 +67,7 @@ final class AdvanceWorkflow
             return 'Vous êtes le bénéficiaire de cette avance : une autre personne doit la valider.';
         }
 
-        $threshold = ExpenseWorkflow::threshold(Organization::find($advance->organization_id));
-
-        if ($threshold !== null && $advance->amount_requested_gnf > $threshold) {
+        if (ExpenseWorkflow::exceedsThreshold($advance->organization_id, $advance->amount_requested, $advance->currency, $advance->created_at)) {
             return $user->hasRole('admin') ? null : 'Au-delà du seuil, seule la direction peut valider cette avance.';
         }
 
@@ -125,19 +126,30 @@ final class AdvanceWorkflow
         return self::isFinance($user) && $advance->status === AdvanceStatus::Validee;
     }
 
-    public static function disburse(Advance $advance, User $user, int $amount, Carbon|string $on, ExpensePaymentMethod|string $method, ?string $reference = null): void
+    /**
+     * Constate le versement ($amount en plus petite unité de la devise de
+     * l'avance) et fige le taux vers la devise du projet (RM-09).
+     *
+     * @param  float|int|string|null  $manualRate  « 1 devise du projet = X devise de l'avance », sinon taux trouvé
+     */
+    public static function disburse(Advance $advance, User $user, int $amount, Carbon|string $on, ExpensePaymentMethod|string $method, ?string $reference = null, float|int|string|null $manualRate = null): void
     {
         self::guard(self::canDisburse($user, $advance) ? null : 'Seul le responsable financier verse une avance validée.');
 
-        if ($amount <= 0 || $amount > $advance->amount_requested_gnf) {
-            throw ValidationException::withMessages(['amount_gnf' => 'Le montant versé doit être compris entre 1 et '.self::gnf($advance->amount_requested_gnf).' (montant validé).']);
+        if ($amount <= 0 || $amount > $advance->amount_requested) {
+            throw ValidationException::withMessages(['amount' => 'Le montant versé doit être compris entre 1 et '.$advance->money($advance->amount_requested).' (montant validé).']);
         }
 
         $date = Carbon::parse($on)->startOfDay();
+        $conversion = Conversion::freeze(Project::query()->whereKey($advance->project_id)->firstOrFail(), $advance->currency, $amount, $date, $manualRate);
 
         $advance->update([
             'status' => AdvanceStatus::Versee,
-            'disbursed_gnf' => $amount,
+            'disbursed' => $amount,
+            'disbursed_counter' => $conversion['amount'],
+            'rate' => $conversion['rate'],
+            'rate_date' => $conversion['rate_date'],
+            'rate_source' => $conversion['rate_source'],
             'disbursed_on' => $date->toDateString(),
             'disbursement_method' => $method instanceof ExpensePaymentMethod ? $method : ExpensePaymentMethod::from($method),
             'disbursement_reference' => filled($reference) ? $reference : null,
@@ -145,7 +157,7 @@ final class AdvanceWorkflow
             'justify_by' => $date->copy()->addDays(self::justificationDays(Organization::find($advance->organization_id)))->toDateString(),
         ]);
 
-        self::notify($advance->beneficiary, $advance, 'Avance versée', self::gnf($amount)." versés pour « {$advance->purpose} ». À justifier avant le {$advance->justify_by?->format('d/m/Y')}.", 'info');
+        self::notify($advance->beneficiary, $advance, 'Avance versée', $advance->money($amount)." versés pour « {$advance->purpose} ». À justifier avant le {$advance->justify_by?->format('d/m/Y')}.", 'info');
     }
 
     // ── Justification ───────────────────────────────────────────────────
@@ -161,7 +173,11 @@ final class AdvanceWorkflow
      * Crée une dépense « à valider » rattachée à l'avance. Elle suit ensuite le
      * circuit des dépenses ; son acceptation l'impute sur l'avance.
      *
-     * @param  array<string, mixed>  $data  budget_line_id, label, amount_gnf, spent_on, activity_id
+     * Le montant ($data['amount'], plus petite unité) est dans la devise de
+     * l'avance ; la dépense reprend le taux figé au versement : c'est l'argent
+     * de l'avance, converti ce jour-là, qui a été dépensé.
+     *
+     * @param  array<string, mixed>  $data  budget_line_id, label, amount, spent_on, activity_id
      */
     public static function submitJustification(Advance $advance, User $user, array $data): Expense
     {
@@ -173,8 +189,8 @@ final class AdvanceWorkflow
             throw ValidationException::withMessages(['budget_line_id' => 'La ligne budgétaire doit appartenir au projet de l’avance.']);
         }
 
-        $amount = is_numeric($data['amount_gnf'] ?? null) ? (int) $data['amount_gnf'] : 0;
-        self::guard($amount > 0 ? null : 'Le montant doit être positif.', 'amount_gnf');
+        $amount = is_numeric($data['amount'] ?? null) ? (int) $data['amount'] : 0;
+        self::guard($amount > 0 ? null : 'Le montant doit être positif.', 'amount');
 
         $expense = Expense::create([
             'organization_id' => $advance->organization_id,
@@ -185,13 +201,18 @@ final class AdvanceWorkflow
             'kind' => ExpenseKind::Realisee,
             'status' => ExpenseStatus::Demandee,
             'label' => (string) $data['label'],
-            'amount_gnf' => $amount,
+            'original_amount' => $amount,
+            'original_currency' => $advance->currency,
+            'rate' => $advance->rate ?? 1,
+            'rate_date' => $advance->rate_date ?? $advance->disbursed_on,
+            'rate_source' => $advance->rate_source ?? RateSource::Identique,
+            'amount' => $advance->counter($amount),
             'spent_on' => $data['spent_on'],
             'recorded_by' => $user->id,
         ]);
 
         foreach (self::financeTeam($advance)->reject(fn (User $u): bool => $u->id === $user->id || $u->id === $advance->beneficiary_id) as $validator) {
-            self::notify($validator, $advance, 'Justification d’avance à accepter', "« {$expense->label} » · ".self::gnf($amount), 'warning');
+            self::notify($validator, $advance, 'Justification d’avance à accepter', "« {$expense->label} » · ".$advance->money($amount), 'warning');
         }
 
         return $expense;
@@ -229,7 +250,7 @@ final class AdvanceWorkflow
         return DB::transaction(function () use ($expense, $user): ?AdvanceSettlement {
             /** @var Advance $advance */
             $advance = Advance::query()->whereKey($expense->advance_id)->lockForUpdate()->firstOrFail();
-            $amount = min($expense->amount_gnf, $advance->remainingToJustify());
+            $amount = min($expense->original_amount, $advance->remainingToJustify());
 
             if ($amount <= 0 || $expense->settlement()->exists()) {
                 return null;
@@ -239,7 +260,8 @@ final class AdvanceWorkflow
                 'organization_id' => $advance->organization_id,
                 'advance_id' => $advance->id,
                 'expense_id' => $expense->id,
-                'amount_gnf' => $amount,
+                'amount' => $amount,
+                'counter_amount' => $expense->counterFor($amount),
                 'created_by' => $user->id,
             ]);
         });
@@ -262,11 +284,12 @@ final class AdvanceWorkflow
             $remaining = $locked->remainingToJustify();
 
             if ($amount <= 0 || $amount > $remaining) {
-                throw ValidationException::withMessages(['amount_gnf' => 'Le remboursement doit être compris entre 1 et '.self::gnf($remaining).' (reste à justifier).']);
+                throw ValidationException::withMessages(['amount' => 'Le remboursement doit être compris entre 1 et '.$locked->money($remaining).' (reste à justifier).']);
             }
 
             $locked->update([
-                'refunded_gnf' => $locked->refunded_gnf + $amount,
+                'refunded' => $locked->refunded + $amount,
+                'refunded_counter' => $locked->refunded_counter + $locked->counter($amount),
                 'refunded_on' => Carbon::parse($on)->toDateString(),
                 'refund_reference' => filled($reference) ? $reference : $locked->refund_reference,
             ]);
@@ -286,7 +309,7 @@ final class AdvanceWorkflow
         }
 
         if ($advance->remainingToJustify() > 0) {
-            return 'Il reste '.self::gnf($advance->remainingToJustify()).' à justifier ou à rembourser.';
+            return 'Il reste '.$advance->money($advance->remainingToJustify()).' à justifier ou à rembourser.';
         }
 
         return null;
@@ -310,7 +333,7 @@ final class AdvanceWorkflow
         $validators = User::query()->get()->filter(fn (User $u): bool => $u->isActive() && self::canDecide($u, $advance));
 
         foreach ($validators as $validator) {
-            self::notify($validator, $advance, 'Avance à valider', "« {$advance->purpose} » · ".self::gnf($advance->amount_requested_gnf), 'warning');
+            self::notify($validator, $advance, 'Avance à valider', "« {$advance->purpose} » · ".$advance->money($advance->amount_requested), 'warning');
         }
     }
 
@@ -342,11 +365,6 @@ final class AdvanceWorkflow
                 Action::make('open')->label('Voir l’avance')->url(AdvanceResource::getUrl('view', ['record' => $advance], panel: 'app', tenant: Organization::find($advance->organization_id))),
             ])
             ->sendToDatabase($user);
-    }
-
-    public static function gnf(int $amount): string
-    {
-        return number_format($amount, 0, ',', ' ').' GNF';
     }
 
     private static function guard(?string $reason, string $field = 'status'): void

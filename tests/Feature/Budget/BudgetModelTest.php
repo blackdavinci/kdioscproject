@@ -24,9 +24,9 @@ it('isole les lignes budgétaires par organisation (RG-02)', function (): void {
 
 it('calcule budget / engagé / dépensé / disponible et le taux (RGB-05/06)', function (): void {
     $line = app(TenantContext::class)->runFor($this->orgA->id, function (): BudgetLine {
-        $line = BudgetLine::factory()->create(['organization_id' => $this->orgA->id, 'amount_gnf' => 1_000_000, 'threshold_percent' => 80]);
-        Expense::factory()->create(['organization_id' => $this->orgA->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'kind' => 'realisee', 'amount_gnf' => 600_000]);
-        Expense::factory()->commitment()->create(['organization_id' => $this->orgA->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'amount_gnf' => 200_000]);
+        $line = BudgetLine::factory()->create(['organization_id' => $this->orgA->id, 'amount' => 1_000_000, 'threshold_percent' => 80]);
+        Expense::factory()->create(['organization_id' => $this->orgA->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'kind' => 'realisee', 'amount' => 600_000]);
+        Expense::factory()->commitment()->create(['organization_id' => $this->orgA->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'amount' => 200_000]);
 
         return $line;
     });
@@ -40,8 +40,8 @@ it('calcule budget / engagé / dépensé / disponible et le taux (RGB-05/06)', f
 
 it('détecte le dépassement de seuil et le dépassement de budget (RGB-07)', function (): void {
     $line = app(TenantContext::class)->runFor($this->orgA->id, function (): BudgetLine {
-        $line = BudgetLine::factory()->create(['organization_id' => $this->orgA->id, 'amount_gnf' => 1_000_000, 'threshold_percent' => 80]);
-        Expense::factory()->create(['organization_id' => $this->orgA->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'kind' => 'realisee', 'amount_gnf' => 1_100_000]);
+        $line = BudgetLine::factory()->create(['organization_id' => $this->orgA->id, 'amount' => 1_000_000, 'threshold_percent' => 80]);
+        Expense::factory()->create(['organization_id' => $this->orgA->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'kind' => 'realisee', 'amount' => 1_100_000]);
 
         return $line;
     });

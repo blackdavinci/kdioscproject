@@ -32,8 +32,8 @@ class ListExpenses extends ListRecords
             'unpaid' => Tab::make('À payer')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query
                     ->where('status', ExpenseStatus::Validee->value)
-                    ->whereRaw('amount_gnf > (SELECT COALESCE(SUM(p.amount_gnf), 0) FROM expense_payments p WHERE p.expense_id = expenses.id AND p.deleted_at IS NULL)'
-                        .' + (SELECT COALESCE(SUM(s.amount_gnf), 0) FROM advance_settlements s WHERE s.expense_id = expenses.id)')),
+                    ->whereRaw('amount > (SELECT COALESCE(SUM(p.amount), 0) FROM expense_payments p WHERE p.expense_id = expenses.id AND p.deleted_at IS NULL)'
+                        .' + (SELECT COALESCE(SUM(s.amount), 0) FROM advance_settlements s WHERE s.expense_id = expenses.id)')),
             'rejected' => Tab::make('Refusées')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', ExpenseStatus::Rejetee->value)),
         ];

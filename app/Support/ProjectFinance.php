@@ -14,7 +14,7 @@ use App\Models\ExpensePayment;
 
 /**
  * Montants financiers d'un projet selon les définitions uniques du CDC v2.5
- * §6.6. Chaque flux est compté une seule fois (RM-11) : une dépense réglée
+ * §6.6, dans la devise du projet (plus petite unité). Chaque flux est compté une seule fois (RM-11) : une dépense réglée
  * par une avance n'ajoute aucun décaissement, l'avance l'a déjà été.
  */
 final class ProjectFinance
@@ -29,18 +29,19 @@ final class ProjectFinance
             ->where('kind', ExpenseKind::Realisee->value)
             ->where('status', ExpenseStatus::Validee->value);
 
-        $realise = (int) $validated()->sum('amount_gnf');
-        $direct = (int) ExpensePayment::query()->whereIn('expense_id', $validated()->select('id'))->sum('amount_gnf');
-        $settled = (int) AdvanceSettlement::query()->whereIn('expense_id', $validated()->select('id'))->sum('amount_gnf');
+        $realise = (int) $validated()->sum('amount');
+        $direct = (int) ExpensePayment::query()->whereIn('expense_id', $validated()->select('id'))->sum('amount');
+        $settled = (int) AdvanceSettlement::query()->whereIn('expense_id', $validated()->select('id'))->sum('counter_amount');
 
         $advances = Advance::query()
             ->where('project_id', $projectId)
             ->whereIn('status', [AdvanceStatus::Versee->value, AdvanceStatus::Cloturee->value])
             ->get();
 
-        $disbursed = (int) $advances->sum('disbursed_gnf');
-        $refunded = (int) $advances->sum('refunded_gnf');
-        $toJustify = (int) $advances->sum(fn (Advance $a): int => $a->remainingToJustify());
+        // Avances : contre-valeurs au taux figé de leur versement.
+        $disbursed = (int) $advances->sum('disbursed_counter');
+        $refunded = (int) $advances->sum('refunded_counter');
+        $toJustify = (int) $advances->sum(fn (Advance $a): int => $a->remainingCounter());
 
         return [
             'realise' => $realise,

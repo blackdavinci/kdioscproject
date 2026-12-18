@@ -12,6 +12,7 @@
     @php($lines = $this->lines())
     @php($totals = $this->totals())
     @php($treasury = $this->treasury())
+    @php($currency = $this->currency())
 
     @if ($treasury !== [])
         <div class="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -24,7 +25,7 @@
             ] as $key => [$label, $hint])
                 <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
                     <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $label }}</p>
-                    <p class="mt-1 text-lg font-semibold text-gray-950 dark:text-white">{{ number_format($treasury[$key], 0, ',', ' ') }}</p>
+                    <p class="mt-1 text-lg font-semibold text-gray-950 dark:text-white">{{ $this->money($treasury[$key]) }}</p>
                     <p class="mt-1 text-xs text-gray-400">{{ $hint }}</p>
                 </div>
             @endforeach
@@ -57,11 +58,11 @@
                             <tr class="border-t border-gray-100 dark:border-white/10">
                                 <td class="py-2">{{ $line->category?->name ?? '—' }}</td>
                                 <td class="font-medium">{{ $line->label }}</td>
-                                <td class="text-right">{{ number_format($line->amount_gnf, 0, ',', ' ') }}</td>
-                                <td class="text-right">{{ number_format($line->committed(), 0, ',', ' ') }}</td>
-                                <td class="text-right">{{ number_format($line->spent(), 0, ',', ' ') }}</td>
-                                <td class="text-right">{{ number_format($line->paid(), 0, ',', ' ') }}</td>
-                                <td class="text-right {{ $line->isOverspent() ? 'text-danger-600 font-semibold' : '' }}">{{ number_format($line->available(), 0, ',', ' ') }}</td>
+                                <td class="text-right">{{ $this->money($line->amount) }}</td>
+                                <td class="text-right">{{ $this->money($line->committed()) }}</td>
+                                <td class="text-right">{{ $this->money($line->spent()) }}</td>
+                                <td class="text-right">{{ $this->money($line->paid()) }}</td>
+                                <td class="text-right {{ $line->isOverspent() ? 'text-danger-600 font-semibold' : '' }}">{{ $this->money($line->available()) }}</td>
                                 <td>
                                     <div class="flex items-center gap-2">
                                         <div class="relative h-2.5 w-24 rounded bg-gray-100 dark:bg-white/10">
@@ -78,17 +79,17 @@
                     <tfoot>
                         <tr class="border-t-2 border-gray-200 dark:border-white/20 font-semibold">
                             <td class="py-2" colspan="2">TOTAL</td>
-                            <td class="text-right">{{ number_format($totals['budget'], 0, ',', ' ') }}</td>
-                            <td class="text-right">{{ number_format($totals['committed'], 0, ',', ' ') }}</td>
-                            <td class="text-right">{{ number_format($totals['spent'], 0, ',', ' ') }}</td>
-                            <td class="text-right">{{ number_format($totals['paid'], 0, ',', ' ') }}</td>
-                            <td class="text-right">{{ number_format($totals['available'], 0, ',', ' ') }}</td>
+                            <td class="text-right">{{ $this->money($totals['budget']) }}</td>
+                            <td class="text-right">{{ $this->money($totals['committed']) }}</td>
+                            <td class="text-right">{{ $this->money($totals['spent']) }}</td>
+                            <td class="text-right">{{ $this->money($totals['paid']) }}</td>
+                            <td class="text-right">{{ $this->money($totals['available']) }}</td>
                             <td></td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
-            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Montants en GNF. Vert : sous le seuil · Orange : seuil atteint · Rouge : dépassement. Aucun de ces montants n’est le solde bancaire.</p>
+            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Montants en {{ $currency }}, devise du budget du projet. Vert : sous le seuil · Orange : seuil atteint · Rouge : dépassement. Aucun de ces montants n’est le solde bancaire.</p>
         @endif
     </x-filament::section>
 </x-filament-panels::page>

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\Advances\Schemas;
 
 use App\Actions\Advances\AdvanceWorkflow;
+use App\Filament\Support\MoneyField;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Money;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -45,10 +47,14 @@ class AdvanceForm
                                 ->required()
                                 ->maxLength(255)
                                 ->columnSpanFull(),
-                            TextInput::make('amount_requested_gnf')
-                                ->label('Montant demandé (GNF)')
-                                ->numeric()
-                                ->minValue(1)
+                            Select::make('currency')
+                                ->label('Devise de l’avance')
+                                ->options(Money::CURRENCIES)
+                                ->default(fn (): string => Filament::getTenant()?->getAttribute('currency') ?: 'GNF')
+                                ->helperText('En général la devise locale : celle dans laquelle l’agent reçoit et dépense l’argent.')
+                                ->live()
+                                ->required(),
+                            MoneyField::make('amount_requested', 'Montant demandé', fn (Get $get): string => (string) ($get('currency') ?: 'GNF'))
                                 ->required(),
                         ]),
                 ]),

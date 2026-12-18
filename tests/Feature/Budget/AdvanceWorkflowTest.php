@@ -57,7 +57,7 @@ beforeEach(function (): void {
     app(TenantContext::class)->set($this->org->id);
 
     $this->project = Project::factory()->create(['organization_id' => $this->org->id]);
-    $this->line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $this->project->id, 'amount_gnf' => 50_000_000]);
+    $this->line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $this->project->id, 'amount' => 50_000_000]);
 
     $this->agent = advanceUser($this->org, 'agent_terrain');
     $this->chef = advanceUser($this->org, 'chef_projet');
@@ -72,7 +72,7 @@ beforeEach(function (): void {
         'beneficiary_id' => $this->agent->id,
         'requested_by' => $this->agent->id,
         'purpose' => 'Mission de formation à Kankan',
-        'amount_requested_gnf' => $amount,
+        'amount_requested' => $amount,
     ]);
 
     $this->disbursed = function (int $amount = 2_000_000): Advance {
@@ -86,7 +86,7 @@ beforeEach(function (): void {
     $this->justify = fn (Advance $advance, int $amount, ?User $by = null) => AdvanceWorkflow::submitJustification($advance, $by ?? $this->agent, [
         'budget_line_id' => $this->line->id,
         'label' => 'Hébergement',
-        'amount_gnf' => $amount,
+        'amount' => $amount,
         'spent_on' => now()->toDateString(),
     ]);
 });
@@ -142,7 +142,7 @@ it('refuse que le demandeur ou le bénéficiaire valide l’avance', function ()
     $own = Advance::create([
         'organization_id' => $this->org->id, 'project_id' => $this->project->id,
         'beneficiary_id' => $this->financier->id, 'requested_by' => $this->admin->id,
-        'purpose' => 'Achat urgent', 'amount_requested_gnf' => 100_000,
+        'purpose' => 'Achat urgent', 'amount_requested' => 100_000,
     ]);
     expect(AdvanceWorkflow::canDecide($this->financier, $own))->toBeFalse()
         ->and(AdvanceWorkflow::canDecide($this->admin, $own))->toBeFalse()
@@ -158,7 +158,7 @@ it('fait accepter la justification par le financier, jamais par le bénéficiair
     $advance = Advance::create([
         'organization_id' => $this->org->id, 'project_id' => $this->project->id,
         'beneficiary_id' => $this->financier->id, 'requested_by' => $this->financier->id,
-        'purpose' => 'Déplacement', 'amount_requested_gnf' => 1_000_000,
+        'purpose' => 'Déplacement', 'amount_requested' => 1_000_000,
     ]);
     AdvanceWorkflow::validate($advance, $this->chef);
     AdvanceWorkflow::disburse($advance, $this->admin, 1_000_000, now(), ExpensePaymentMethod::Especes);
@@ -239,7 +239,7 @@ it('déroule le parcours dans les écrans : demande, validation, versement, just
     $form = [
         'project_id' => $this->project->id,
         'purpose' => 'Collecte de données à Siguiri',
-        'amount_requested_gnf' => 800_000,
+        'amount_requested' => 800_000,
     ];
 
     // Un agent ne demande une avance que pour lui-même.
@@ -265,7 +265,7 @@ it('déroule le parcours dans les écrans : demande, validation, versement, just
 
     actAsForAdvance($this->financier, $this->org);
     Livewire::test(ViewAdvance::class, ['record' => $advance->getRouteKey()])
-        ->callAction('disburseAdvance', data: ['amount_gnf' => 800_000, 'disbursed_on' => now()->toDateString(), 'method' => 'especes'])
+        ->callAction('disburseAdvance', data: ['amount' => 800_000, 'disbursed_on' => now()->toDateString(), 'method' => 'especes'])
         ->assertHasNoActionErrors();
 
     actAsForAdvance($this->agent, $this->org);
@@ -273,7 +273,7 @@ it('déroule le parcours dans les écrans : demande, validation, versement, just
         ->assertActionHidden('refundAdvance')
         ->callAction('justifyAdvance', data: [
             'label' => 'Transport Siguiri',
-            'amount_gnf' => 600_000,
+            'amount' => 600_000,
             'spent_on' => now()->toDateString(),
             'budget_line_id' => $this->line->id,
             'justificatif' => UploadedFile::fake()->createWithContent('recu.pdf', "%PDF-1.4\n%%EOF"),
@@ -292,7 +292,7 @@ it('cloisonne les avances par personne et par organisation', function (): void {
     $hidden = Advance::create([
         'organization_id' => $this->org->id, 'project_id' => $other->id,
         'beneficiary_id' => $this->financier->id, 'requested_by' => $this->financier->id,
-        'purpose' => 'Autre projet', 'amount_requested_gnf' => 1,
+        'purpose' => 'Autre projet', 'amount_requested' => 1,
     ]);
 
     actAsForAdvance($this->agent, $this->org);

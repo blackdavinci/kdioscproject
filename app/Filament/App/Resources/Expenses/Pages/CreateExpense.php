@@ -28,7 +28,7 @@ class CreateExpense extends CreateRecord
         $data['status'] = ExpenseStatus::Demandee;
         $data['kind'] = ExpenseKind::Realisee;
 
-        return $data;
+        return ExpenseResource::freezeConversion($data);
     }
 
     protected function getCreatedNotificationTitle(): ?string

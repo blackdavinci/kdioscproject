@@ -8,6 +8,7 @@ use App\Enums\ExpenseKind;
 use App\Enums\ExpenseStatus;
 use App\Models\BudgetLine;
 use App\Models\Expense;
+use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -31,9 +32,26 @@ class ExpenseFactory extends Factory
             'kind' => ExpenseKind::Realisee,
             'status' => ExpenseStatus::Validee,
             'label' => fake()->sentence(3),
-            'amount_gnf' => fake()->numberBetween(100_000, 50_000_000),
+            'amount' => fake()->numberBetween(100_000, 50_000_000),
             'spent_on' => fake()->dateTimeBetween('-3 months', 'now'),
         ];
+    }
+
+    /**
+     * Par défaut, dépense dans la devise du projet : le montant d'origine
+     * reprend la contre-valeur, au taux 1.
+     */
+    public function configure(): static
+    {
+        return $this->afterMaking(function (Expense $expense): void {
+            if ((int) $expense->getAttribute('original_amount') === 0) {
+                $expense->setAttribute('original_amount', $expense->amount);
+            }
+
+            if ($expense->getAttribute('original_currency') === null) {
+                $expense->setAttribute('original_currency', Project::query()->whereKey($expense->project_id)->value('currency') ?? 'GNF');
+            }
+        });
     }
 
     /** Dépense saisie, en attente de validation. */

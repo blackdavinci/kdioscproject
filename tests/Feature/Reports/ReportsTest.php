@@ -42,12 +42,12 @@ beforeEach(function (): void {
 it('construit le rapport financier (budget vs dépensé par ligne) (RGR-03)', function (): void {
     app(TenantContext::class)->set($this->org->id);
     $project = Project::factory()->create(['organization_id' => $this->org->id, 'code' => 'P1']);
-    BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id, 'amount_gnf' => 1_000_000]);
+    BudgetLine::factory()->create(['organization_id' => $this->org->id, 'project_id' => $project->id, 'amount' => 1_000_000]);
 
     $report = ReportBuilder::build('financial', ['project_id' => $project->id]);
 
     expect($report['title'])->toBe('Rapport financier')
-        ->and($report['headings'])->toContain('Dépensé')
+        ->and($report['headings'])->toContain('Réalisé')
         ->and($report['rows'])->not->toBeEmpty()
         ->and($report['rows'][count($report['rows']) - 1][0])->toBe('TOTAL');
 });

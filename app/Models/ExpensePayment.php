@@ -13,7 +13,8 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $expense_id
- * @property int $amount_gnf
+ * @property int $amount Contre-valeur en devise du projet, au taux figé de la dépense.
+ * @property int $original_amount Montant payé, en devise d'origine de la dépense.
  * @property Carbon $paid_on
  * @property ExpensePaymentMethod $method
  * @property string|null $reference
@@ -26,7 +27,8 @@ class ExpensePayment extends TenantModel
     protected function casts(): array
     {
         return [
-            'amount_gnf' => 'integer',
+            'amount' => 'integer',
+            'original_amount' => 'integer',
             'paid_on' => 'date',
             'method' => ExpensePaymentMethod::class,
         ];

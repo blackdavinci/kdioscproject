@@ -7,8 +7,12 @@ namespace App\Filament\App\Widgets;
 use App\Enums\ActivityStatus;
 use App\Enums\TaskStatus;
 use App\Models\BudgetLine;
+use App\Models\Organization;
 use App\Models\Task;
+use App\Support\Conversion;
 use App\Support\DashboardScope;
+use App\Support\Money;
+use Filament\Facades\Filament;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -35,10 +39,34 @@ class OverviewStats extends StatsOverviewWidget
         $planned = (clone $thisMonth)->count();
         $done = (clone $thisMonth)->where('status', ActivityStatus::Realisee->value)->count();
 
-        $lines = BudgetLine::query()->whereIn('project_id', $projectIds)->get();
-        $budget = (int) $lines->sum('amount_gnf');
-        $spent = (int) $lines->sum(fn (BudgetLine $l): int => $l->spent());
+        $lines = BudgetLine::query()->whereIn('project_id', $projectIds)->with('project')->get();
         $alerts = $lines->filter(fn (BudgetLine $l): bool => $l->isOverThreshold())->count();
+
+        // Chaque projet a sa devise : on ramène tout dans celle de l'organisation
+        // au taux de référence ; un projet sans taux est laissé de côté et signalé.
+        $organization = Filament::getTenant();
+        $orgCurrency = $organization instanceof Organization ? ($organization->currency ?: 'GNF') : 'GNF';
+        $budget = 0;
+        $spent = 0;
+        $skipped = 0;
+
+        foreach ($lines->groupBy('project_id') as $projectLines) {
+            $currency = $projectLines->first()?->currency() ?? $orgCurrency;
+            $projectBudget = (int) $projectLines->sum('amount');
+            $projectSpent = (int) $projectLines->sum(fn (BudgetLine $l): int => $l->spent());
+
+            $b = $organization instanceof Organization ? Conversion::toOrganization($projectBudget, $currency, $organization) : $projectBudget;
+            $sp = $organization instanceof Organization ? Conversion::toOrganization($projectSpent, $currency, $organization) : $projectSpent;
+
+            if ($b === null || $sp === null) {
+                $skipped++;
+
+                continue;
+            }
+
+            $budget += $b;
+            $spent += $sp;
+        }
 
         $overdue = Task::query()
             ->whereNotNull('due_date')
@@ -55,9 +83,10 @@ class OverviewStats extends StatsOverviewWidget
                 ->icon('heroicon-o-calendar-days')
                 ->color('primary'),
             Stat::make('Budget déjà utilisé', $budget > 0 ? round($spent / $budget * 100).' %' : '—')
-                ->description($alerts > 0
+                ->description(($alerts > 0
                     ? $alerts.' ligne(s) de budget presque épuisée(s)'
-                    : number_format($spent, 0, ',', ' ').' GNF dépensés sur '.number_format($budget, 0, ',', ' ').' GNF')
+                    : Money::format($spent, $orgCurrency).' utilisés sur '.Money::format($budget, $orgCurrency))
+                    .($skipped > 0 ? ' · '.$skipped.' projet(s) en devise sans taux de référence, non compté(s)' : ''))
                 ->icon('heroicon-o-banknotes')
                 ->color($alerts > 0 ? 'warning' : 'success'),
             Stat::make('Tâches en retard', (string) $overdue)

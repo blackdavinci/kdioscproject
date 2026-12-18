@@ -9,6 +9,7 @@ use App\Models\GeoUnit;
 use App\Models\Organization;
 use App\Models\Sector;
 use App\Models\User;
+use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
@@ -157,9 +158,9 @@ class EditOrganizationProfile extends EditTenantProfile
                         TextEntry::make('fiscal_year_start')
                             ->label('Début de l’année fiscale')
                             ->formatStateUsing(fn (int $state): string => ucfirst(Carbon::createFromDate(2000, $state, 1)->translatedFormat('F'))),
-                        TextEntry::make('settings.finance.validation_threshold_gnf')
+                        TextEntry::make('settings.finance.validation_threshold')
                             ->label('Seuil de validation des dépenses')
-                            ->formatStateUsing(fn ($state): string => is_numeric($state) && (int) $state > 0 ? number_format((int) $state, 0, ',', ' ').' GNF : au-delà, la direction valide' : 'Aucun')
+                            ->formatStateUsing(fn ($state, Organization $record): string => is_numeric($state) && (float) $state > 0 ? Money::format(Money::toMinor($state, $record->currency ?: 'GNF'), $record->currency ?: 'GNF').' : au-delà, la direction valide' : 'Aucun')
                             ->placeholder('Aucun : le chef de projet ou le responsable financier valide toutes les dépenses'),
                         TextEntry::make('settings.finance.advance_justification_days')
                             ->label('Délai pour justifier une avance')
@@ -300,8 +301,8 @@ class EditOrganizationProfile extends EditTenantProfile
                         ])
                         ->default(1)
                         ->required(),
-                    TextInput::make('settings.finance.validation_threshold_gnf')
-                        ->label('Seuil de validation des dépenses (GNF)')
+                    TextInput::make('settings.finance.validation_threshold')
+                        ->label('Seuil de validation des dépenses (devise de l’organisation)')
                         ->helperText('Au-delà de ce montant, seule la direction peut valider une dépense. Laisser vide : pas de seuil.')
                         ->numeric()
                         ->minValue(1),

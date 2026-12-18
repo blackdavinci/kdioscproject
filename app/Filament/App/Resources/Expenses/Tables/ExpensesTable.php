@@ -23,14 +23,17 @@ class ExpensesTable
                     ->description(fn (Expense $record): ?string => $record->requester?->getFilamentName()),
                 TextColumn::make('budgetLine.label')->label('Ligne')->badge(),
                 TextColumn::make('activity.title')->label('Activité')->placeholder('—'),
-                TextColumn::make('amount_gnf')->label('Montant (GNF)')->numeric(thousandsSeparator: ' ')->sortable(),
+                TextColumn::make('original_amount')->label('Montant')
+                    ->formatStateUsing(fn (int $state, Expense $record): string => $record->originalMoney($state))
+                    ->description(fn (Expense $record): ?string => $record->isConverted() ? $record->money($record->amount) : null)
+                    ->sortable(),
                 TextColumn::make('status')->label('État')->badge(),
                 TextColumn::make('payment')
                     ->label('Paiement')
                     ->state(fn (Expense $record): ?string => match (true) {
                         ! $record->isValidated() => null,
                         $record->remainingToPay() === 0 => 'Payée',
-                        $record->paidAmount() > 0 => 'Reste '.number_format($record->remainingToPay(), 0, ',', ' '),
+                        $record->paidAmount() > 0 => 'Reste '.$record->originalMoney($record->remainingToPayOriginal()),
                         default => 'À payer',
                     })
                     ->badge()

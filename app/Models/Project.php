@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ProjectStatus;
+use App\Enums\RateMethod;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
 use Database\Factories\ProjectFactory;
@@ -31,6 +32,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $end_date
  * @property ProjectStatus $status
  * @property string|null $created_by
+ * @property string $currency Devise du budget : celle du financement principal.
+ * @property RateMethod $rate_method
  */
 class Project extends Model
 {
@@ -48,6 +51,8 @@ class Project extends Model
     /** @var array<string, mixed> */
     protected $attributes = [
         'status' => ProjectStatus::Brouillon->value,
+        'currency' => 'GNF',
+        'rate_method' => 'transfert',
     ];
 
     /**
@@ -59,6 +64,7 @@ class Project extends Model
             'start_date' => 'date',
             'end_date' => 'date',
             'status' => ProjectStatus::class,
+            'rate_method' => RateMethod::class,
         ];
     }
 
@@ -113,5 +119,20 @@ class Project extends Model
     public function statusChanges(): HasMany
     {
         return $this->hasMany(ProjectStatusChange::class);
+    }
+
+    /** @return HasMany<FundTransfer, $this> */
+    public function fundTransfers(): HasMany
+    {
+        return $this->hasMany(FundTransfer::class)->orderByDesc('received_on');
+    }
+
+    /** La devise ne change plus dès qu'un montant y est exprimé. */
+    public function hasFinancialRecords(): bool
+    {
+        return BudgetLine::query()->where('project_id', $this->id)->exists()
+            || Expense::query()->where('project_id', $this->id)->exists()
+            || Advance::query()->where('project_id', $this->id)->exists()
+            || FundTransfer::query()->where('project_id', $this->id)->exists();
     }
 }

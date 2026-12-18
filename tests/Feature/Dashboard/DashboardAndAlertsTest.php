@@ -69,8 +69,8 @@ it('notifie les responsables financiers d’une ligne au-dessus du seuil, une se
     $financier->assignRole('responsable_financier');
 
     $line = app(TenantContext::class)->runFor($this->org->id, function (): BudgetLine {
-        $line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'amount_gnf' => 1_000_000, 'threshold_percent' => 80]);
-        Expense::factory()->create(['organization_id' => $this->org->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'kind' => 'realisee', 'amount_gnf' => 900_000]);
+        $line = BudgetLine::factory()->create(['organization_id' => $this->org->id, 'amount' => 1_000_000, 'threshold_percent' => 80]);
+        Expense::factory()->create(['organization_id' => $this->org->id, 'project_id' => $line->project_id, 'budget_line_id' => $line->id, 'kind' => 'realisee', 'amount' => 900_000]);
 
         return $line;
     });

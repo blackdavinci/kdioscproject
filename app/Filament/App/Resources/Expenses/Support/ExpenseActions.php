@@ -8,6 +8,7 @@ use App\Actions\Expenses\ExpenseWorkflow;
 use App\Enums\ExpensePaymentMethod;
 use App\Models\Expense;
 use App\Models\User;
+use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
@@ -75,17 +76,19 @@ final class ExpenseActions
             ->modalDescription('Le paiement se fait en dehors de KDI OSC : notez ici ce qui a été réglé. Plusieurs paiements sont possibles.')
             ->modalSubmitActionLabel('Enregistrer le paiement')
             ->fillForm(fn (Expense $record): array => [
-                'amount_gnf' => $record->remainingToPay(),
+                'amount' => Money::toMajor($record->remainingToPayOriginal(), $record->original_currency),
                 'paid_on' => now()->toDateString(),
                 'method' => ExpensePaymentMethod::Virement->value,
             ])
             ->schema([
-                TextInput::make('amount_gnf')
-                    ->label('Montant payé (GNF)')
+                TextInput::make('amount')
+                    ->label(fn (Expense $record): string => 'Montant payé ('.$record->original_currency.')')
                     ->numeric()
-                    ->minValue(1)
-                    ->maxValue(fn (Expense $record): int => $record->remainingToPay())
-                    ->helperText(fn (Expense $record): string => 'Reste à payer : '.number_format($record->remainingToPay(), 0, ',', ' ').' GNF')
+                    ->step(fn (Expense $record): string => (string) Money::smallest($record->original_currency))
+                    ->minValue(fn (Expense $record): float|int => Money::smallest($record->original_currency))
+                    ->maxValue(fn (Expense $record): float|int => Money::toMajor($record->remainingToPayOriginal(), $record->original_currency))
+                    ->helperText(fn (Expense $record): string => 'Reste à payer : '.$record->originalMoney($record->remainingToPayOriginal())
+                        .($record->isConverted() ? '. Converti au taux figé de la dépense.' : ''))
                     ->required(),
                 DatePicker::make('paid_on')
                     ->label('Date du paiement')
@@ -105,7 +108,7 @@ final class ExpenseActions
                 ExpenseWorkflow::recordPayment(
                     $record,
                     self::requireUser(),
-                    (int) $data['amount_gnf'],
+                    Money::toMinor($data['amount'], $record->original_currency),
                     (string) $data['paid_on'],
                     $data['method'],
                     $data['reference'] ?? null,
