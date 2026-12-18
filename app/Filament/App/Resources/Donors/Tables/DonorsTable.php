@@ -6,7 +6,6 @@ namespace App\Filament\App\Resources\Donors\Tables;
 
 use App\Models\Donor;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -35,7 +34,6 @@ class DonorsTable
             ->defaultSort('name')
             ->recordActions([
                 // Les bailleurs nationaux sont en lecture seule pour l'organisation (RG-20).
-                EditAction::make()->visible(fn (Donor $record): bool => ! $record->isNational()),
                 DeleteAction::make()->visible(fn (Donor $record): bool => ! $record->isNational()),
             ]);
     }

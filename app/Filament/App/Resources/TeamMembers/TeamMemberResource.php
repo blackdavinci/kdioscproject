@@ -5,7 +5,9 @@ namespace App\Filament\App\Resources\TeamMembers;
 use App\Filament\App\Resources\TeamMembers\Pages\CreateTeamMember;
 use App\Filament\App\Resources\TeamMembers\Pages\EditTeamMember;
 use App\Filament\App\Resources\TeamMembers\Pages\ListTeamMembers;
+use App\Filament\App\Resources\TeamMembers\Pages\ViewTeamMember;
 use App\Filament\App\Resources\TeamMembers\Schemas\TeamMemberForm;
+use App\Filament\App\Resources\TeamMembers\Schemas\TeamMemberInfolist;
 use App\Filament\App\Resources\TeamMembers\Tables\TeamMembersTable;
 use App\Models\TeamMember;
 use App\Models\User;
@@ -50,6 +52,11 @@ class TeamMemberResource extends Resource
         return TeamMemberForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return TeamMemberInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return TeamMembersTable::configure($table);
@@ -67,6 +74,7 @@ class TeamMemberResource extends Resource
         return [
             'index' => ListTeamMembers::route('/'),
             'create' => CreateTeamMember::route('/create'),
+            'view' => ViewTeamMember::route('/{record}'),
             'edit' => EditTeamMember::route('/{record}/edit'),
         ];
     }

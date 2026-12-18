@@ -59,3 +59,27 @@ it('modifie le profil, le sous-domaine et les préférences de notification (§5
         ->and($org->notificationSettings()->smsEnabled)->toBeTrue()
         ->and($org->subdomainUrl())->toBe('ablogui-gn.kidiani.com');
 });
+
+it('ouvre les paramètres en lecture, puis bascule en modification avec « Mettre à jour »', function (): void {
+    Livewire::test(EditOrganizationProfile::class)
+        ->assertSet('isEditing', false)
+        ->assertSee('ABLOGUI')
+        ->assertDontSeeHtml('wire:model="data.name"')
+        ->callAction('edit')
+        ->assertSet('isEditing', true)
+        ->assertSeeHtml('wire:model="data.name"')
+        ->fillForm(['name' => 'ABLOGUI Guinée'])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->assertSet('isEditing', false);
+
+    expect($this->org->fresh()->name)->toBe('ABLOGUI Guinée');
+});
+
+it('ne propose plus les paramètres dans le menu de l’organisation', function (): void {
+    $profile = collect(Filament::getCurrentPanel()->getTenantMenuItemGroups())
+        ->flatMap(fn (array $group): array => $group)
+        ->get('profile');
+
+    expect($profile === null || $profile->isHidden())->toBeTrue();
+});

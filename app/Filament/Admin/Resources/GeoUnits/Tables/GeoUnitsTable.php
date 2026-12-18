@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Resources\GeoUnits\Tables;
 
 use App\Enums\GeoLevel;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -51,9 +50,6 @@ class GeoUnitsTable
                     ->trueLabel('Actives')
                     ->falseLabel('Inactives')
                     ->placeholder('Toutes'),
-            ])
-            ->recordActions([
-                EditAction::make(),
             ]);
     }
 }

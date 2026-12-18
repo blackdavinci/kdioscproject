@@ -6,7 +6,6 @@ namespace App\Filament\App\Resources\Sectors\Tables;
 
 use App\Models\Sector;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -29,7 +28,6 @@ class SectorsTable
             ->defaultSort('name')
             ->recordActions([
                 // Les entrées nationales sont en lecture seule pour l'organisation (RG-19).
-                EditAction::make()->visible(fn (Sector $record): bool => ! $record->isNational()),
                 DeleteAction::make()->visible(fn (Sector $record): bool => ! $record->isNational()),
             ]);
     }

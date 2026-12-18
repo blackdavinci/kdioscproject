@@ -5,7 +5,9 @@ namespace App\Filament\App\Resources\Tags;
 use App\Filament\App\Resources\Tags\Pages\CreateTag;
 use App\Filament\App\Resources\Tags\Pages\EditTag;
 use App\Filament\App\Resources\Tags\Pages\ListTags;
+use App\Filament\App\Resources\Tags\Pages\ViewTag;
 use App\Filament\App\Resources\Tags\Schemas\TagForm;
+use App\Filament\App\Resources\Tags\Schemas\TagInfolist;
 use App\Filament\App\Resources\Tags\Tables\TagsTable;
 use App\Models\Tag;
 use App\Models\User;
@@ -47,6 +49,11 @@ class TagResource extends Resource
         return TagForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return TagInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return TagsTable::configure($table);
@@ -64,6 +71,7 @@ class TagResource extends Resource
         return [
             'index' => ListTags::route('/'),
             'create' => CreateTag::route('/create'),
+            'view' => ViewTag::route('/{record}'),
             'edit' => EditTag::route('/{record}/edit'),
         ];
     }

@@ -7,7 +7,9 @@ namespace App\Filament\App\Resources\BudgetLines;
 use App\Filament\App\Resources\BudgetLines\Pages\CreateBudgetLine;
 use App\Filament\App\Resources\BudgetLines\Pages\EditBudgetLine;
 use App\Filament\App\Resources\BudgetLines\Pages\ListBudgetLines;
+use App\Filament\App\Resources\BudgetLines\Pages\ViewBudgetLine;
 use App\Filament\App\Resources\BudgetLines\Schemas\BudgetLineForm;
+use App\Filament\App\Resources\BudgetLines\Schemas\BudgetLineInfolist;
 use App\Filament\App\Resources\BudgetLines\Tables\BudgetLinesTable;
 use App\Models\BudgetLine;
 use App\Models\User;
@@ -42,6 +44,11 @@ class BudgetLineResource extends Resource
         return BudgetLineForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return BudgetLineInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return BudgetLinesTable::configure($table);
@@ -59,6 +66,7 @@ class BudgetLineResource extends Resource
         return [
             'index' => ListBudgetLines::route('/'),
             'create' => CreateBudgetLine::route('/create'),
+            'view' => ViewBudgetLine::route('/{record}'),
             'edit' => EditBudgetLine::route('/{record}/edit'),
         ];
     }

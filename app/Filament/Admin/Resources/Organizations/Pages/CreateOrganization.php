@@ -41,9 +41,4 @@ class CreateOrganization extends CreateRecord
 
         return $organization;
     }
-
-    protected function getRedirectUrl(): string
-    {
-        return $this->getResource()::getUrl('index');
-    }
 }

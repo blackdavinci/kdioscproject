@@ -7,7 +7,9 @@ namespace App\Filament\Admin\Resources\GeoUnits;
 use App\Filament\Admin\Resources\GeoUnits\Pages\CreateGeoUnit;
 use App\Filament\Admin\Resources\GeoUnits\Pages\EditGeoUnit;
 use App\Filament\Admin\Resources\GeoUnits\Pages\ListGeoUnits;
+use App\Filament\Admin\Resources\GeoUnits\Pages\ViewGeoUnit;
 use App\Filament\Admin\Resources\GeoUnits\Schemas\GeoUnitForm;
+use App\Filament\Admin\Resources\GeoUnits\Schemas\GeoUnitInfolist;
 use App\Filament\Admin\Resources\GeoUnits\Tables\GeoUnitsTable;
 use App\Models\GeoUnit;
 use BackedEnum;
@@ -43,6 +45,11 @@ class GeoUnitResource extends Resource
         return GeoUnitForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return GeoUnitInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return GeoUnitsTable::configure($table);
@@ -53,6 +60,7 @@ class GeoUnitResource extends Resource
         return [
             'index' => ListGeoUnits::route('/'),
             'create' => CreateGeoUnit::route('/create'),
+            'view' => ViewGeoUnit::route('/{record}'),
             'edit' => EditGeoUnit::route('/{record}/edit'),
         ];
     }

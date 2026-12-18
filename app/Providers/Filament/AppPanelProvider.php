@@ -7,6 +7,7 @@ use App\Filament\App\Pages\Tenancy\EditOrganizationProfile;
 use App\Http\Middleware\ApplyTenantState;
 use App\Http\Middleware\EnsureAdminTwoFactor;
 use App\Models\Organization;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -64,6 +65,8 @@ class AppPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->tenant(Organization::class, slugAttribute: 'slug')
             ->tenantProfile(EditOrganizationProfile::class)
+            // Les paramètres sont dans le menu latéral (« Mon organisation ») : pas en double sous le nom.
+            ->tenantMenuItems(['profile' => fn (Action $action): Action => $action->hidden()])
             ->tenantMiddleware([
                 ApplyTenantState::class,
                 EnsureAdminTwoFactor::class,

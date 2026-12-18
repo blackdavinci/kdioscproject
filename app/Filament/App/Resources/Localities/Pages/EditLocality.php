@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\Localities\Pages;
 use App\Filament\App\Resources\Localities\LocalityResource;
 use App\Models\GeoUnit;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditLocality extends EditRecord
@@ -14,6 +15,7 @@ class EditLocality extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ViewAction::make()->label('Retour à la fiche'),
             DeleteAction::make(),
         ];
     }

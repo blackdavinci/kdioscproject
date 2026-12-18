@@ -38,6 +38,10 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Indigo,
             ])
             ->viteTheme('resources/css/filament/app/theme.css')
+            // Aucune fiche ne s'ouvre en édition : après création/modification on
+            // revient sur la fiche de consultation.
+            ->resourceCreatePageRedirect('view')
+            ->resourceEditPageRedirect('view')
             ->plugins([
                 // Santé de la plateforme et sauvegardes (§5, écran 10).
                 FilamentSpatieLaravelHealthPlugin::make(),

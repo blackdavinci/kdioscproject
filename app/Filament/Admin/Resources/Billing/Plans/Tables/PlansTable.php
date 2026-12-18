@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Admin\Resources\Billing\Plans\Tables;
 
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -32,9 +31,6 @@ class PlansTable
                 IconColumn::make('is_active')
                     ->label('Actif')
                     ->boolean(),
-            ])
-            ->recordActions([
-                EditAction::make(),
             ]);
     }
 }

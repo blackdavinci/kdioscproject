@@ -5,7 +5,9 @@ namespace App\Filament\App\Resources\Donors;
 use App\Filament\App\Resources\Donors\Pages\CreateDonor;
 use App\Filament\App\Resources\Donors\Pages\EditDonor;
 use App\Filament\App\Resources\Donors\Pages\ListDonors;
+use App\Filament\App\Resources\Donors\Pages\ViewDonor;
 use App\Filament\App\Resources\Donors\Schemas\DonorForm;
+use App\Filament\App\Resources\Donors\Schemas\DonorInfolist;
 use App\Filament\App\Resources\Donors\Tables\DonorsTable;
 use App\Models\Donor;
 use App\Models\User;
@@ -47,6 +49,11 @@ class DonorResource extends Resource
         return DonorForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return DonorInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return DonorsTable::configure($table);
@@ -64,6 +71,7 @@ class DonorResource extends Resource
         return [
             'index' => ListDonors::route('/'),
             'create' => CreateDonor::route('/create'),
+            'view' => ViewDonor::route('/{record}'),
             'edit' => EditDonor::route('/{record}/edit'),
         ];
     }

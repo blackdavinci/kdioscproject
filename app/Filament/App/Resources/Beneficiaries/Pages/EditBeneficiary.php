@@ -7,11 +7,19 @@ namespace App\Filament\App\Resources\Beneficiaries\Pages;
 use App\Filament\App\Resources\Beneficiaries\BeneficiaryResource;
 use App\Support\BeneficiaryFingerprint;
 use App\Tenancy\TenantContext;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditBeneficiary extends EditRecord
 {
     protected static string $resource = BeneficiaryResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            ViewAction::make()->label('Retour à la fiche'),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data

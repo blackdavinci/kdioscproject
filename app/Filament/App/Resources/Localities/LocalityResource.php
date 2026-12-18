@@ -5,7 +5,9 @@ namespace App\Filament\App\Resources\Localities;
 use App\Filament\App\Resources\Localities\Pages\CreateLocality;
 use App\Filament\App\Resources\Localities\Pages\EditLocality;
 use App\Filament\App\Resources\Localities\Pages\ListLocalities;
+use App\Filament\App\Resources\Localities\Pages\ViewLocality;
 use App\Filament\App\Resources\Localities\Schemas\LocalityForm;
+use App\Filament\App\Resources\Localities\Schemas\LocalityInfolist;
 use App\Filament\App\Resources\Localities\Tables\LocalitiesTable;
 use App\Models\Locality;
 use App\Models\User;
@@ -50,6 +52,11 @@ class LocalityResource extends Resource
         return LocalityForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return LocalityInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return LocalitiesTable::configure($table);
@@ -67,6 +74,7 @@ class LocalityResource extends Resource
         return [
             'index' => ListLocalities::route('/'),
             'create' => CreateLocality::route('/create'),
+            'view' => ViewLocality::route('/{record}'),
             'edit' => EditLocality::route('/{record}/edit'),
         ];
     }

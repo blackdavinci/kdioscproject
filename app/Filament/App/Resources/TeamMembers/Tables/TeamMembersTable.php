@@ -8,7 +8,6 @@ use App\Actions\TeamMembers\MergeTeamMembers;
 use App\Models\TeamMember;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
@@ -42,7 +41,6 @@ class TeamMembersTable
                     ->getStateUsing(fn (TeamMember $record): bool => $record->user_id !== null),
             ])
             ->recordActions([
-                EditAction::make(),
 
                 // Fusion d'un doublon vers une autre fiche (RG-16). Seule une fiche sans
                 // compte peut être fusionnée (elle est la source archivée).

@@ -3,12 +3,20 @@
 declare(strict_types=1);
 
 use App\Models\Activity;
+use App\Models\Beneficiary;
 use App\Models\BudgetLine;
+use App\Models\Donor;
 use App\Models\Expense;
+use App\Models\GeoUnit;
 use App\Models\Indicator;
+use App\Models\Locality;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\ResultFramework;
+use App\Models\Sector;
+use App\Models\Tag;
 use App\Models\Task;
+use App\Models\TeamMember;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Database\Seeders\NationalReferentialsSeeder;
@@ -84,6 +92,31 @@ it('charge chaque fiche en lecture seule, avec le bouton « Mettre à jour »', 
         "indicators/{$indicator->id}" => $indicator->label,
     ] as $path => $title) {
         $this->actingAs($this->admin)->get("{$base}/{$path}")
+            ->assertSuccessful()
+            ->assertSee($title)
+            ->assertSee('Mettre à jour')
+            ->assertDontSee('wire:model="data.', false);
+    }
+});
+
+it('ouvre aussi les fiches des référentiels, budget et cadres en lecture seule', function (): void {
+    $project = Project::query()->firstOrFail();
+    $line = BudgetLine::query()->firstOrFail();
+    $geo = GeoUnit::create(['pcode' => 'GN-SMOKE', 'level' => 3, 'name' => 'Commune test']);
+
+    $records = [
+        'sectors' => [Sector::create(['name' => 'Santé communautaire']), 'Santé communautaire'],
+        'donors' => [Donor::create(['name' => 'Fondation Test', 'type' => 'foundation']), 'Fondation Test'],
+        'team-members' => [TeamMember::create(['full_name' => 'Mariama Diallo']), 'Mariama Diallo'],
+        'beneficiaries' => [Beneficiary::create(['code' => 'BEN-0001']), 'BEN-0001'],
+        'tags' => [Tag::create(['name' => 'Urgent']), 'Urgent'],
+        'budget-lines' => [$line, $line->label],
+        'localities' => [Locality::create(['geo_unit_id' => $geo->id, 'name' => 'Village test']), 'Village test'],
+        'result-frameworks' => [ResultFramework::create(['project_id' => $project->id, 'name' => 'Cadre bailleur test']), 'Cadre bailleur test'],
+    ];
+
+    foreach ($records as $path => [$record, $title]) {
+        $this->actingAs($this->admin)->get('/app/'.$this->org->slug."/{$path}/{$record->getKey()}")
             ->assertSuccessful()
             ->assertSee($title)
             ->assertSee('Mettre à jour')

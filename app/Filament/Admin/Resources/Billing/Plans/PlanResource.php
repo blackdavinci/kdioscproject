@@ -5,7 +5,9 @@ namespace App\Filament\Admin\Resources\Billing\Plans;
 use App\Filament\Admin\Resources\Billing\Plans\Pages\CreatePlan;
 use App\Filament\Admin\Resources\Billing\Plans\Pages\EditPlan;
 use App\Filament\Admin\Resources\Billing\Plans\Pages\ListPlans;
+use App\Filament\Admin\Resources\Billing\Plans\Pages\ViewPlan;
 use App\Filament\Admin\Resources\Billing\Plans\Schemas\PlanForm;
+use App\Filament\Admin\Resources\Billing\Plans\Schemas\PlanInfolist;
 use App\Filament\Admin\Resources\Billing\Plans\Tables\PlansTable;
 use App\Models\Billing\Plan;
 use BackedEnum;
@@ -36,6 +38,11 @@ class PlanResource extends Resource
         return PlanForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return PlanInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return PlansTable::configure($table);
@@ -53,6 +60,7 @@ class PlanResource extends Resource
         return [
             'index' => ListPlans::route('/'),
             'create' => CreatePlan::route('/create'),
+            'view' => ViewPlan::route('/{record}'),
             'edit' => EditPlan::route('/{record}/edit'),
         ];
     }

@@ -7,7 +7,9 @@ namespace App\Filament\App\Resources\ResultFrameworks;
 use App\Filament\App\Resources\ResultFrameworks\Pages\CreateResultFramework;
 use App\Filament\App\Resources\ResultFrameworks\Pages\EditResultFramework;
 use App\Filament\App\Resources\ResultFrameworks\Pages\ListResultFrameworks;
+use App\Filament\App\Resources\ResultFrameworks\Pages\ViewResultFramework;
 use App\Filament\App\Resources\ResultFrameworks\Schemas\ResultFrameworkForm;
+use App\Filament\App\Resources\ResultFrameworks\Schemas\ResultFrameworkInfolist;
 use App\Filament\App\Resources\ResultFrameworks\Tables\ResultFrameworksTable;
 use App\Models\ResultFramework;
 use App\Models\User;
@@ -42,6 +44,11 @@ class ResultFrameworkResource extends Resource
         return ResultFrameworkForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return ResultFrameworkInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return ResultFrameworksTable::configure($table);
@@ -59,6 +66,7 @@ class ResultFrameworkResource extends Resource
         return [
             'index' => ListResultFrameworks::route('/'),
             'create' => CreateResultFramework::route('/create'),
+            'view' => ViewResultFramework::route('/{record}'),
             'edit' => EditResultFramework::route('/{record}/edit'),
         ];
     }

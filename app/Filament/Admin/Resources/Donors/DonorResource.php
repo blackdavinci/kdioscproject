@@ -5,7 +5,9 @@ namespace App\Filament\Admin\Resources\Donors;
 use App\Filament\Admin\Resources\Donors\Pages\CreateDonor;
 use App\Filament\Admin\Resources\Donors\Pages\EditDonor;
 use App\Filament\Admin\Resources\Donors\Pages\ListDonors;
+use App\Filament\Admin\Resources\Donors\Pages\ViewDonor;
 use App\Filament\Admin\Resources\Donors\Schemas\DonorForm;
+use App\Filament\Admin\Resources\Donors\Schemas\DonorInfolist;
 use App\Filament\Admin\Resources\Donors\Tables\DonorsTable;
 use App\Models\Concerns\NationalOrOrganizationScope;
 use App\Models\Donor;
@@ -37,6 +39,11 @@ class DonorResource extends Resource
         return DonorForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return DonorInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return DonorsTable::configure($table);
@@ -57,6 +64,7 @@ class DonorResource extends Resource
         return [
             'index' => ListDonors::route('/'),
             'create' => CreateDonor::route('/create'),
+            'view' => ViewDonor::route('/{record}'),
             'edit' => EditDonor::route('/{record}/edit'),
         ];
     }

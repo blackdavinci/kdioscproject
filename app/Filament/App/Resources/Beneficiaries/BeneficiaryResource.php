@@ -7,8 +7,10 @@ namespace App\Filament\App\Resources\Beneficiaries;
 use App\Filament\App\Resources\Beneficiaries\Pages\CreateBeneficiary;
 use App\Filament\App\Resources\Beneficiaries\Pages\EditBeneficiary;
 use App\Filament\App\Resources\Beneficiaries\Pages\ListBeneficiaries;
+use App\Filament\App\Resources\Beneficiaries\Pages\ViewBeneficiary;
 use App\Filament\App\Resources\Beneficiaries\RelationManagers\ParticipationsRelationManager;
 use App\Filament\App\Resources\Beneficiaries\Schemas\BeneficiaryForm;
+use App\Filament\App\Resources\Beneficiaries\Schemas\BeneficiaryInfolist;
 use App\Filament\App\Resources\Beneficiaries\Tables\BeneficiariesTable;
 use App\Models\Beneficiary;
 use App\Models\User;
@@ -43,6 +45,11 @@ class BeneficiaryResource extends Resource
         return BeneficiaryForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return BeneficiaryInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return BeneficiariesTable::configure($table);
@@ -68,6 +75,7 @@ class BeneficiaryResource extends Resource
         return [
             'index' => ListBeneficiaries::route('/'),
             'create' => CreateBeneficiary::route('/create'),
+            'view' => ViewBeneficiary::route('/{record}'),
             'edit' => EditBeneficiary::route('/{record}/edit'),
         ];
     }

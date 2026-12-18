@@ -6,7 +6,6 @@ namespace App\Filament\App\Resources\Beneficiaries\Tables;
 
 use App\Enums\AgeBracket;
 use App\Enums\Sex;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -30,7 +29,6 @@ class BeneficiariesTable
                 SelectFilter::make('age_bracket')->label('Tranche d’âge')->options(AgeBracket::class),
             ])
             ->recordActions([
-                EditAction::make(),
             ]);
     }
 }

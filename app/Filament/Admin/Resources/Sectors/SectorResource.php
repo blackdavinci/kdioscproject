@@ -5,7 +5,9 @@ namespace App\Filament\Admin\Resources\Sectors;
 use App\Filament\Admin\Resources\Sectors\Pages\CreateSector;
 use App\Filament\Admin\Resources\Sectors\Pages\EditSector;
 use App\Filament\Admin\Resources\Sectors\Pages\ListSectors;
+use App\Filament\Admin\Resources\Sectors\Pages\ViewSector;
 use App\Filament\Admin\Resources\Sectors\Schemas\SectorForm;
+use App\Filament\Admin\Resources\Sectors\Schemas\SectorInfolist;
 use App\Filament\Admin\Resources\Sectors\Tables\SectorsTable;
 use App\Models\Concerns\NationalOrOrganizationScope;
 use App\Models\Sector;
@@ -37,6 +39,11 @@ class SectorResource extends Resource
         return SectorForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return SectorInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return SectorsTable::configure($table);
@@ -57,6 +64,7 @@ class SectorResource extends Resource
         return [
             'index' => ListSectors::route('/'),
             'create' => CreateSector::route('/create'),
+            'view' => ViewSector::route('/{record}'),
             'edit' => EditSector::route('/{record}/edit'),
         ];
     }
