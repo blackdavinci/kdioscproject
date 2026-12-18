@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\Tasks\Schemas;
 
 use App\Models\Task;
+use App\Support\PrivateMedia;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -57,7 +58,7 @@ class TaskInfolist
                     TextEntry::make('attachments')
                         ->hiddenLabel()
                         ->state(fn (Task $record): array => $record->getMedia('pieces_jointes')
-                            ->map(fn ($media): string => '<a href="'.e($media->getUrl()).'" target="_blank" rel="noopener" class="text-primary-600 underline">'.e($media->file_name).'</a>')
+                            ->map(fn ($media): string => '<a href="'.e((string) PrivateMedia::url($media)).'" target="_blank" rel="noopener" class="text-primary-600 underline">'.e($media->file_name).'</a>')
                             ->all())
                         ->html()
                         ->listWithLineBreaks()

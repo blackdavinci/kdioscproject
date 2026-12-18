@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\InstitutionalDocuments\Schemas;
 
 use App\Models\InstitutionalDocument;
+use App\Support\PrivateMedia;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -53,7 +54,7 @@ class InstitutionalDocumentInfolist
                         ->placeholder('Aucun fichier joint.')
                         ->icon(Heroicon::OutlinedPaperClip)
                         ->color('primary')
-                        ->url(fn (InstitutionalDocument $record): ?string => $record->getFirstMedia('fichier')?->getUrl(), shouldOpenInNewTab: true),
+                        ->url(fn (InstitutionalDocument $record): ?string => PrivateMedia::url($record->getFirstMedia('fichier')), shouldOpenInNewTab: true),
                     TextEntry::make('notes')->label('Notes')->placeholder('—'),
                 ]),
         ]);

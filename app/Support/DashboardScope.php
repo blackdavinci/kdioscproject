@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Models\Activity;
 use App\Models\Project;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -36,6 +37,19 @@ class DashboardScope
         }
 
         return $query->pluck('id');
+    }
+
+    /**
+     * Activités visibles sur l'accueil : celles des projets visibles et celles
+     * de l'organisation (hors projet), que toute l'équipe voit.
+     *
+     * @return Builder<Activity>
+     */
+    public static function activities(): Builder
+    {
+        $projectIds = self::visibleProjectIds();
+
+        return Activity::query()->where(fn (Builder $q): Builder => $q->whereIn('project_id', $projectIds)->orWhereNull('project_id'));
     }
 
     public static function seesWholeOrganization(): bool

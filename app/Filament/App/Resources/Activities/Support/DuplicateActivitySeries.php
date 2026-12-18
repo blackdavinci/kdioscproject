@@ -6,6 +6,7 @@ namespace App\Filament\App\Resources\Activities\Support;
 
 use App\Enums\ActivityStatus;
 use App\Models\Activity;
+use App\Models\AnnualObjective;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -40,7 +41,7 @@ class DuplicateActivitySeries
                     ? self::shift($activity->planned_end, $frequency, $i)
                     : null;
 
-                Activity::create([
+                $copy = Activity::create([
                     'organization_id' => $activity->organization_id,
                     'project_id' => $activity->project_id,
                     'logframe_node_id' => $activity->logframe_node_id,
@@ -58,6 +59,11 @@ class DuplicateActivitySeries
                     'recurrence_group_id' => $groupId,
                     'created_by' => $activity->created_by,
                 ]);
+
+                // Garde les objectifs annuels encore valables pour les nouvelles dates (RM-03).
+                $allowed = AnnualObjective::query()->forPeriod($start, $end)->pluck('id');
+                $objectiveIds = $activity->annualObjectives()->pluck('annual_objectives.id')->intersect($allowed);
+                $copy->annualObjectives()->syncWithPivotValues($objectiveIds->all(), ['organization_id' => $activity->organization_id]);
 
                 $created++;
             }

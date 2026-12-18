@@ -14,7 +14,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ActivitiesTable
 {
@@ -28,6 +30,7 @@ class ActivitiesTable
                     ->wrap(),
                 TextColumn::make('project.title')
                     ->label('Projet')
+                    ->placeholder('Organisation')
                     ->searchable(),
                 TextColumn::make('logframeNode.code')
                     ->label('Cadre logique')
@@ -56,6 +59,15 @@ class ActivitiesTable
                 SelectFilter::make('project')
                     ->label('Projet')
                     ->relationship('project', 'title'),
+                TernaryFilter::make('institutional')
+                    ->label('Type d’activité')
+                    ->placeholder('Toutes')
+                    ->trueLabel('De l’organisation (hors projet)')
+                    ->falseLabel('Des projets')
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->whereNull('project_id'),
+                        false: fn (Builder $query): Builder => $query->whereNotNull('project_id'),
+                    ),
             ])
             ->recordActions([
                 ActionGroup::make([

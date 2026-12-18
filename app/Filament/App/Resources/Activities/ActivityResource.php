@@ -21,6 +21,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class ActivityResource extends Resource
@@ -77,10 +78,31 @@ class ActivityResource extends Resource
             return $query;
         }
 
+        // Les activités de l'organisation (sans projet) sont visibles de toute l'équipe.
         return $query->where(function (Builder $q) use ($user): void {
-            $q->where('responsible_user_id', $user->id)
+            $q->whereNull('project_id')
+                ->orWhere('responsible_user_id', $user->id)
                 ->orWhereHas('project.members', fn (Builder $m): Builder => $m->where('user_id', $user->id));
         });
+    }
+
+    /**
+     * Une activité de l'organisation ne se modifie que par l'admin, son responsable
+     * ou la personne qui l'a créée ; celles des projets suivent le périmètre projet.
+     */
+    public static function canEdit(Model $record): bool
+    {
+        $user = Filament::auth()->user();
+
+        if (! $user instanceof User || ! $record instanceof Activity) {
+            return false;
+        }
+
+        if ($record->isInstitutional() && ! $user->hasRole('admin')) {
+            return in_array($user->id, [$record->responsible_user_id, $record->getAttribute('created_by')], true);
+        }
+
+        return parent::canEdit($record);
     }
 
     public static function canAccess(): bool

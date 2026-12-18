@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\Expenses\Schemas;
 
 use App\Models\Expense;
+use App\Support\PrivateMedia;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -46,7 +47,7 @@ class ExpenseInfolist
                     TextEntry::make('proof')
                         ->hiddenLabel()
                         ->state(fn (Expense $record): ?string => $record->getFirstMedia('justificatif')?->file_name)
-                        ->url(fn (Expense $record): ?string => $record->getFirstMedia('justificatif')?->getUrl(), shouldOpenInNewTab: true)
+                        ->url(fn (Expense $record): ?string => PrivateMedia::url($record->getFirstMedia('justificatif')), shouldOpenInNewTab: true)
                         ->icon(Heroicon::OutlinedPaperClip)
                         ->color('primary')
                         ->placeholder('Aucun justificatif joint.'),

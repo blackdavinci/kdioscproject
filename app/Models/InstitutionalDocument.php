@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\InstitutionalDocumentType;
+use App\Support\PrivateMedia;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -68,6 +69,7 @@ class InstitutionalDocument extends TenantModel implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('fichier')
+            ->useDisk(PrivateMedia::DISK)
             ->singleFile()
             ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png']);
     }

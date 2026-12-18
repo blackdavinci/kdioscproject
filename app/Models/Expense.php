@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\ExpenseKind;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
+use App\Support\PrivateMedia;
 use Database\Factories\ExpenseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -63,6 +64,7 @@ class Expense extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('justificatif')
+            ->useDisk(PrivateMedia::DISK)
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'application/pdf']);
     }
 

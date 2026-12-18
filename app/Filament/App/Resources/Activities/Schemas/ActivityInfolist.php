@@ -28,8 +28,15 @@ class ActivityInfolist
                 ->schema([
                     TextEntry::make('title')->label('Activité')->weight('semibold')->columnSpan(2),
                     TextEntry::make('status')->label('Statut')->badge(),
-                    TextEntry::make('project.title')->label('Projet')->placeholder('Hors projet'),
-                    TextEntry::make('logframeNode.title')->label('Étape prévue dans le projet')->placeholder('—'),
+                    TextEntry::make('project.title')->label('Projet')->placeholder('Activité de l’organisation'),
+                    TextEntry::make('logframeNode.title')->label('Étape prévue dans le projet')->placeholder('—')
+                        ->visible(fn (Activity $record): bool => ! $record->isInstitutional()),
+                    TextEntry::make('annualObjectives')
+                        ->label('Objectifs de l’année')
+                        ->badge()
+                        ->color('primary')
+                        ->state(fn (Activity $record): array => $record->annualObjectives()->orderBy('position')->get()->map(fn ($o): string => $o->fullTitle())->all())
+                        ->placeholder('Rattachée à aucun objectif annuel'),
                     TextEntry::make('period')
                         ->label('Quand ?')
                         ->state(fn (Activity $record): string => $record->planned_start->format('d/m/Y')
@@ -63,6 +70,7 @@ class ActivityInfolist
                     SpatieMediaLibraryImageEntry::make('justificatifs')
                         ->label('Photos et preuves')
                         ->collection('justificatifs')
+                        ->visibility('private')
                         ->placeholder('Aucune pièce jointe.')
                         ->columnSpanFull(),
                 ]),

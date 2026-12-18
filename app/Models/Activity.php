@@ -8,11 +8,13 @@ use App\Enums\ActivityStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
 use App\Models\Contracts\Commentable;
+use App\Support\PrivateMedia;
 use Database\Factories\ActivityFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -27,8 +29,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  *
  * @property string $id
  * @property string $organization_id
- * @property string $project_id
- * @property string $logframe_node_id
+ * @property string|null $project_id
+ * @property string|null $logframe_node_id
  * @property string $title
  * @property Carbon $planned_start
  * @property Carbon|null $planned_end
@@ -79,6 +81,7 @@ class Activity extends Model implements Commentable, HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('justificatifs')
+            ->useDisk(PrivateMedia::DISK)
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'application/pdf']);
     }
 
@@ -94,6 +97,30 @@ class Activity extends Model implements Commentable, HasMedia
     public function isRealized(): bool
     {
         return $this->status === ActivityStatus::Realisee;
+    }
+
+    /** Activité de l'organisation, hors de tout projet (RM-03). */
+    public function isInstitutional(): bool
+    {
+        return $this->project_id === null;
+    }
+
+    /** Prévue, et sa date de fin prévue est passée. */
+    public function isLate(): bool
+    {
+        return $this->status === ActivityStatus::Planifiee
+            && ($this->planned_end ?? $this->planned_start)->lt(today());
+    }
+
+    /**
+     * Objectifs annuels auxquels l'activité contribue (RM-03).
+     *
+     * @return BelongsToMany<AnnualObjective, $this>
+     */
+    public function annualObjectives(): BelongsToMany
+    {
+        return $this->belongsToMany(AnnualObjective::class, 'activity_annual_objective')
+            ->withPivot('organization_id');
     }
 
     /** @return BelongsTo<Project, $this> */

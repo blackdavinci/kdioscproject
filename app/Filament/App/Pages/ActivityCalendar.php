@@ -37,6 +37,9 @@ class ActivityCalendar extends Page
 
     public int $month;
 
+    /** Valeur du filtre pour les activités sans projet. */
+    public const ORGANIZATION = 'organisation';
+
     public ?string $projectId = null;
 
     public function mount(): void
@@ -70,7 +73,8 @@ class ActivityCalendar extends Page
      */
     public function projectOptions(): Collection
     {
-        return Project::query()->orderBy('title')->pluck('title', 'id');
+        return collect([self::ORGANIZATION => 'Activités de l’organisation (hors projet)'])
+            ->merge(Project::query()->orderBy('title')->pluck('title', 'id'));
     }
 
     /**
@@ -88,12 +92,15 @@ class ActivityCalendar extends Page
         $query = Activity::query()
             ->whereBetween('planned_start', [$gridStart->toDateString(), $gridEnd->toDateString()]);
 
-        if ($this->projectId !== null) {
+        if ($this->projectId === self::ORGANIZATION) {
+            $query->whereNull('project_id');
+        } elseif ($this->projectId !== null) {
             $query->where('project_id', $this->projectId);
         }
 
         if ($user instanceof User && ! $user->hasAnyRole(['admin', 'responsable_se'])) {
-            $query->where(fn ($q) => $q->where('responsible_user_id', $user->id)
+            $query->where(fn ($q) => $q->whereNull('project_id')
+                ->orWhere('responsible_user_id', $user->id)
                 ->orWhereHas('project.members', fn ($m) => $m->where('user_id', $user->id)));
         }
 

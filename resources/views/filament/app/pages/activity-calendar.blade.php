@@ -7,7 +7,7 @@
         <div class="ml-auto max-w-xs">
             <x-filament::input.wrapper>
                 <x-filament::input.select wire:model.live="projectId">
-                    <option value="">Tous les projets</option>
+                    <option value="">Toutes les activités</option>
                     @foreach ($this->projectOptions() as $id => $title)
                         <option value="{{ $id }}">{{ $title }}</option>
                     @endforeach

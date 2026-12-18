@@ -6,7 +6,6 @@ namespace App\Filament\App\Widgets;
 
 use App\Enums\ActivityStatus;
 use App\Enums\TaskStatus;
-use App\Models\Activity;
 use App\Models\BudgetLine;
 use App\Models\Task;
 use App\Support\DashboardScope;
@@ -30,8 +29,7 @@ class OverviewStats extends StatsOverviewWidget
     {
         $projectIds = DashboardScope::visibleProjectIds();
 
-        $thisMonth = Activity::query()
-            ->whereIn('project_id', $projectIds)
+        $thisMonth = DashboardScope::activities()
             ->where('status', '!=', ActivityStatus::Annulee->value)
             ->whereBetween('planned_start', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()]);
         $planned = (clone $thisMonth)->count();

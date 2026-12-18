@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\IndicatorValueSource;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
+use App\Support\PrivateMedia;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,6 +58,7 @@ class IndicatorValue extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('verification')
+            ->useDisk(PrivateMedia::DISK)
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'application/pdf']);
     }
 

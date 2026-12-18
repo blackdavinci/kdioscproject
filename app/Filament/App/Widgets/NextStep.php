@@ -9,7 +9,6 @@ use App\Enums\TaskStatus;
 use App\Filament\App\Pages\BudgetTracking;
 use App\Filament\App\Pages\MyTasks;
 use App\Filament\App\Resources\Activities\ActivityResource;
-use App\Models\Activity;
 use App\Models\BudgetLine;
 use App\Models\Task;
 use App\Models\User;
@@ -39,8 +38,7 @@ class NextStep extends Widget
         $projectIds = DashboardScope::visibleProjectIds();
         $user = Filament::auth()->user();
 
-        $late = Activity::query()
-            ->whereIn('project_id', $projectIds)
+        $late = DashboardScope::activities()
             ->where('status', ActivityStatus::Planifiee->value)
             ->whereDate('planned_start', '<', now()->toDateString())
             ->oldest('planned_start')

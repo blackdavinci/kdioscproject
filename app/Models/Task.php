@@ -10,6 +10,7 @@ use App\Enums\TaskStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\LogsTenantActivity;
 use App\Models\Contracts\Commentable;
+use App\Support\PrivateMedia;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -83,6 +84,7 @@ class Task extends Model implements Commentable, HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('pieces_jointes')
+            ->useDisk(PrivateMedia::DISK)
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'application/pdf']);
     }
 

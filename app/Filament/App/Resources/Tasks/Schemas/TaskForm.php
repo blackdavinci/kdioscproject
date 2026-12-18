@@ -40,7 +40,12 @@ class TaskForm
                                 ->helperText('Laisser vide pour une tâche interne (hors projet).'),
                             Select::make('activity_id')
                                 ->label('Activité')
-                                ->options(fn (Get $get): array => blank($get('project_id')) ? [] : Activity::query()->where('project_id', $get('project_id'))->orderBy('planned_start')->pluck('title', 'id')->all())
+                                ->options(fn (Get $get): array => Activity::query()
+                                    ->when(blank($get('project_id')), fn ($q) => $q->whereNull('project_id'), fn ($q) => $q->where('project_id', $get('project_id')))
+                                    ->orderBy('planned_start')
+                                    ->pluck('title', 'id')
+                                    ->all())
+                                ->helperText('Sans projet, ce sont les activités de l’organisation.')
                                 ->searchable(),
                         ]),
 

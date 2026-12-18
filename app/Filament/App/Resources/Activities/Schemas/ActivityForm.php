@@ -7,12 +7,15 @@ namespace App\Filament\App\Resources\Activities\Schemas;
 use App\Enums\DisaggregationPhase;
 use App\Enums\LogframeNodeType;
 use App\Filament\App\Resources\Activities\Support\ActivityDisaggregation;
+use App\Models\AnnualObjective;
 use App\Models\GeoUnit;
 use App\Models\Locality;
 use App\Models\LogframeNode;
 use App\Models\Project;
 use App\Models\TeamMember;
 use App\Models\User;
+use Closure;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -21,6 +24,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -32,21 +36,24 @@ class ActivityForm
             Section::make('Planification')
                 ->columnSpanFull()
                 ->schema([
-                    Fieldset::make('À quel projet ?')
+                    Fieldset::make('À quoi sert cette activité ?')
                         ->columns(2)
                         ->schema([
                             Select::make('project_id')
                                 ->label('Projet')
+                                ->placeholder('Aucun : activité de l’organisation')
+                                ->helperText('Laissez vide pour une activité propre à l’organisation (assemblée générale, campagne interne…).')
                                 ->options(fn (): array => Project::query()->orderBy('title')->pluck('title', 'id')->all())
                                 ->searchable()
-                                ->required()
-                                ->live(),
+                                ->live()
+                                ->afterStateUpdated(fn (Set $set) => $set('logframe_node_id', null)),
                             Select::make('logframe_node_id')
                                 ->label('Étape prévue dans le projet')
                                 ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, tooltip: 'C’est l’activité telle qu’elle est écrite dans le cadre logique, le plan du projet validé avec le bailleur.')
                                 ->options(fn (Get $get): array => self::activityNodes($get('project_id')))
                                 ->searchable()
-                                ->required(),
+                                ->visible(fn (Get $get): bool => filled($get('project_id')))
+                                ->required(fn (Get $get): bool => filled($get('project_id'))),
                             TextInput::make('title')
                                 ->label('Nom de l’activité')
                                 ->placeholder('Ex. : Causerie sur l’hygiène à Kankan')
@@ -61,11 +68,35 @@ class ActivityForm
                             DatePicker::make('planned_start')
                                 ->label('Date prévue (début)')
                                 ->native(false)
+                                ->live()
                                 ->required(),
                             DatePicker::make('planned_end')
                                 ->label('Date prévue (fin)')
                                 ->native(false)
+                                ->live()
                                 ->afterOrEqual('planned_start'),
+                        ]),
+
+                    Fieldset::make('Pour quel objectif de l’année ?')
+                        ->schema([
+                            Select::make('annualObjectives')
+                                ->label('Objectifs de l’année auxquels elle contribue')
+                                ->placeholder(fn (Get $get): string => blank($get('planned_start')) ? 'Choisissez d’abord la date prévue' : 'Choisissez un ou plusieurs objectifs')
+                                ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, tooltip: 'Les objectifs du plan annuel de l’organisation. Seuls ceux de l’exercice qui couvre les dates de l’activité sont proposés.')
+                                ->relationship('annualObjectives', 'title')
+                                ->multiple()
+                                ->preload()
+                                ->options(fn (Get $get): array => self::objectiveOptions($get('planned_start'), $get('planned_end')))
+                                ->getOptionLabelFromRecordUsing(fn (AnnualObjective $record): string => $record->fullTitle())
+                                ->pivotData(fn (): array => ['organization_id' => Filament::getTenant()?->getKey()])
+                                ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                    $allowed = array_keys(self::objectiveOptions($get('planned_start'), $get('planned_end')));
+                                    if (array_diff((array) $value, $allowed) !== []) {
+                                        $fail('Un objectif choisi n’appartient pas au plan de l’exercice qui couvre les dates de l’activité.');
+                                    }
+                                })
+                                ->noOptionsMessage('Aucun plan annuel ne couvre ces dates.')
+                                ->columnSpanFull(),
                         ]),
 
                     Fieldset::make('Où ?')
@@ -151,6 +182,27 @@ class ActivityForm
     }
 
     /**
+     * Objectifs annuels proposés : ceux des plans dont l'exercice couvre les dates (RM-03).
+     *
+     * @return array<string, string>
+     */
+    public static function objectiveOptions(mixed $start, mixed $end = null): array
+    {
+        if (blank($start)) {
+            return [];
+        }
+
+        return AnnualObjective::query()
+            ->forPeriod((string) $start, blank($end) ? null : (string) $end)
+            ->with('plan')
+            ->orderBy('annual_plan_id')
+            ->orderBy('position')
+            ->get()
+            ->mapWithKeys(fn (AnnualObjective $o): array => [$o->id => $o->fullTitle().' ('.$o->plan->title.')'])
+            ->all();
+    }
+
+    /**
      * @return array<string, string>
      */
     protected static function activityNodes(mixed $projectId): array
@@ -176,7 +228,12 @@ class ActivityForm
         $project = blank($projectId) ? null : Project::find($projectId);
 
         if (! $project instanceof Project) {
-            return [];
+            // Activité de l'organisation : toute l'équipe peut en être responsable.
+            return User::query()
+                ->get()
+                ->mapWithKeys(fn (User $u): array => [$u->id => $u->getFilamentName()])
+                ->sort()
+                ->all();
         }
 
         return $project->members()
@@ -195,7 +252,7 @@ class ActivityForm
         $project = blank($projectId) ? null : Project::find($projectId);
 
         if (! $project instanceof Project) {
-            return [];
+            return TeamMember::query()->orderBy('full_name')->pluck('full_name', 'id')->all();
         }
 
         return $project->members()

@@ -26,11 +26,14 @@ use App\Models\Partner;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskMailNotice;
+use App\Support\PrivateMedia;
 use App\Tenancy\TenantContext;
 use Database\Seeders\RolesSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -260,4 +263,37 @@ it('ouvre les fiches en lecture seule, avec « Mettre à jour » réservé à l�
 
     Livewire::test(ViewPartner::class, ['record' => $partner->getRouteKey()])
         ->assertActionHidden('edit');
+});
+
+it('range les documents institutionnels hors du dossier public et ne les ouvre que par lien signé', function (): void {
+    bootOrgUser($this->org, 'admin');
+
+    // Dépôt par le vrai formulaire, comme le ferait l'utilisateur.
+    Livewire::test(CreateInstitutionalDocument::class)
+        ->fillForm([
+            'title' => 'Statuts',
+            'type' => InstitutionalDocumentType::Statuts->value,
+            'fichier' => UploadedFile::fake()->createWithContent('statuts.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"),
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $doc = InstitutionalDocument::sole();
+    $media = $doc->getFirstMedia('fichier');
+    expect($media)->not->toBeNull();
+
+    expect($media->disk)->toBe(PrivateMedia::DISK)
+        ->and(Storage::disk('public')->exists($media->getPathRelativeToRoot()))->toBeFalse()
+        ->and(Storage::disk(PrivateMedia::DISK)->exists($media->getPathRelativeToRoot()))->toBeTrue();
+
+    $signed = (string) PrivateMedia::url($media);
+    $path = parse_url($signed, PHP_URL_PATH);
+
+    $this->get($signed)->assertSuccessful();
+    $this->get($path)->assertForbidden();
+
+    $this->travel(31)->minutes();
+    $this->get($signed)->assertForbidden();
+
+    $media->delete();
 });

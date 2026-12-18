@@ -27,9 +27,8 @@ class RecentActivities extends Widget
      */
     protected function getViewData(): array
     {
-        $query = Activity::query()
+        $query = DashboardScope::activities()
             ->with(['project', 'locality'])
-            ->whereIn('project_id', DashboardScope::visibleProjectIds())
             ->where('status', '!=', ActivityStatus::Annulee->value);
 
         $rows = (clone $query)->latest('planned_start')->limit(5)->get()
