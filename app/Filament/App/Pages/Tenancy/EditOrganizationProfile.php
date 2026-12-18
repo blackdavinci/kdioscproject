@@ -161,6 +161,10 @@ class EditOrganizationProfile extends EditTenantProfile
                             ->label('Seuil de validation des dépenses')
                             ->formatStateUsing(fn ($state): string => is_numeric($state) && (int) $state > 0 ? number_format((int) $state, 0, ',', ' ').' GNF : au-delà, la direction valide' : 'Aucun')
                             ->placeholder('Aucun : le chef de projet ou le responsable financier valide toutes les dépenses'),
+                        TextEntry::make('settings.finance.advance_justification_days')
+                            ->label('Délai pour justifier une avance')
+                            ->formatStateUsing(fn ($state): string => (is_numeric($state) ? (int) $state : 30).' jours après le versement')
+                            ->placeholder('30 jours après le versement'),
                     ]),
 
                 Section::make('Notifications')
@@ -301,6 +305,12 @@ class EditOrganizationProfile extends EditTenantProfile
                         ->helperText('Au-delà de ce montant, seule la direction peut valider une dépense. Laisser vide : pas de seuil.')
                         ->numeric()
                         ->minValue(1),
+                    TextInput::make('settings.finance.advance_justification_days')
+                        ->label('Délai pour justifier une avance (jours)')
+                        ->helperText('Passé ce délai après le versement, l’agent et le responsable financier sont relancés. Par défaut : 30 jours.')
+                        ->numeric()
+                        ->minValue(1)
+                        ->maxValue(365),
                 ]),
 
             Section::make('Notifications')

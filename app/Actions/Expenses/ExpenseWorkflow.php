@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Expenses;
 
+use App\Actions\Advances\AdvanceWorkflow;
 use App\Enums\ExpensePaymentMethod;
 use App\Enums\ExpenseStatus;
 use App\Filament\App\Resources\Expenses\ExpenseResource;
@@ -55,6 +56,11 @@ final class ExpenseWorkflow
             return 'Vous avez demandé cette dépense : une autre personne doit la valider.';
         }
 
+        // Justification d'avance : le responsable financier l'accepte, jamais le bénéficiaire.
+        if ($expense->advance_id !== null) {
+            return AdvanceWorkflow::whyCannotAcceptJustification($user, $expense);
+        }
+
         if (self::isAboveThreshold($expense)) {
             return $user->hasRole('admin') ? null : 'Au-delà du seuil, seule la direction peut valider cette dépense.';
         }
@@ -79,12 +85,17 @@ final class ExpenseWorkflow
     {
         self::guardDecision($expense, $user);
 
-        $expense->update([
-            'status' => ExpenseStatus::Validee,
-            'decided_by' => $user->id,
-            'decided_at' => now(),
-            'rejection_reason' => null,
-        ]);
+        DB::transaction(function () use ($expense, $user): void {
+            $expense->update([
+                'status' => ExpenseStatus::Validee,
+                'decided_by' => $user->id,
+                'decided_at' => now(),
+                'rejection_reason' => null,
+            ]);
+
+            // RM-11 : une justification acceptée est réglée par imputation sur l'avance.
+            AdvanceWorkflow::settle($expense, $user);
+        });
 
         self::notifyRequester($expense, 'Dépense validée', "« {$expense->label} » a été validée par {$user->getFilamentName()}.", 'success');
     }

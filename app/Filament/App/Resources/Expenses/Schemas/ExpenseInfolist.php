@@ -6,6 +6,7 @@ namespace App\Filament\App\Resources\Expenses\Schemas;
 
 use App\Actions\Expenses\ExpenseWorkflow;
 use App\Enums\ExpenseStatus;
+use App\Filament\App\Resources\Advances\AdvanceResource;
 use App\Models\Expense;
 use App\Support\PrivateMedia;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -56,12 +57,19 @@ class ExpenseInfolist
                         ->state(fn (Expense $record): ?string => $record->decided_by === null ? null
                             : ($record->decider?->getFilamentName() ?? '—').' le '.$record->decided_at?->format('d/m/Y'))
                         ->placeholder('En attente de validation'),
+                    TextEntry::make('advance.purpose')
+                        ->label('Justifie l’avance')
+                        ->visible(fn (Expense $record): bool => $record->advance_id !== null)
+                        ->url(fn (Expense $record): ?string => $record->advance_id ? AdvanceResource::getUrl('view', ['record' => $record->advance_id]) : null)
+                        ->color('primary'),
                     TextEntry::make('who_validates')
                         ->label('Qui peut la valider ?')
                         ->visible(fn (Expense $record): bool => $record->isPending())
-                        ->state(fn (Expense $record): string => ExpenseWorkflow::isAboveThreshold($record)
+                        ->state(fn (Expense $record): string => $record->advance_id !== null
+                            ? 'Le responsable financier, autre que le bénéficiaire de l’avance'
+                            : (ExpenseWorkflow::isAboveThreshold($record)
                             ? 'La direction (au-delà du seuil de validation)'
-                            : 'Le chef de projet du projet ou le responsable financier, autre que le demandeur'),
+                            : 'Le chef de projet du projet ou le responsable financier, autre que le demandeur')),
                     TextEntry::make('rejection_reason')
                         ->label('Motif du refus')
                         ->color('danger')
@@ -76,7 +84,10 @@ class ExpenseInfolist
                 ->schema([
                     TextEntry::make('paid')
                         ->label('Payé')
-                        ->state(fn (Expense $record): string => number_format($record->paidAmount(), 0, ',', ' ').' GNF'),
+                        ->state(fn (Expense $record): string => number_format($record->paidAmount(), 0, ',', ' ').' GNF')
+                        ->helperText(fn (Expense $record): ?string => $record->settledAmount() > 0
+                            ? 'dont '.number_format($record->settledAmount(), 0, ',', ' ').' GNF réglés par l’avance (sans nouveau décaissement)'
+                            : null),
                     TextEntry::make('remaining')
                         ->label('Reste à payer')
                         ->weight('semibold')

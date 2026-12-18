@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
@@ -38,6 +39,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property string|null $decided_by
  * @property Carbon|null $decided_at
  * @property string|null $rejection_reason
+ * @property string|null $advance_id
  */
 class Expense extends Model implements HasMedia
 {
@@ -114,6 +116,22 @@ class Expense extends Model implements HasMedia
         return $this->hasMany(ExpensePayment::class)->orderBy('paid_on');
     }
 
+    /**
+     * Avance que cette dépense justifie, le cas échéant.
+     *
+     * @return BelongsTo<Advance, $this>
+     */
+    public function advance(): BelongsTo
+    {
+        return $this->belongsTo(Advance::class);
+    }
+
+    /** @return HasOne<AdvanceSettlement, $this> */
+    public function settlement(): HasOne
+    {
+        return $this->hasOne(AdvanceSettlement::class);
+    }
+
     public function isPending(): bool
     {
         return $this->status === ExpenseStatus::Demandee;
@@ -124,10 +142,16 @@ class Expense extends Model implements HasMedia
         return $this->status === ExpenseStatus::Validee;
     }
 
-    /** Payé : somme des paiements constatés. */
+    /** Montant réglé par imputation sur une avance (RM-11). */
+    public function settledAmount(): int
+    {
+        return (int) $this->settlement()->sum('amount_gnf');
+    }
+
+    /** Payé : paiements constatés + imputation sur avance, chaque flux compté une fois. */
     public function paidAmount(): int
     {
-        return (int) $this->payments()->sum('amount_gnf');
+        return (int) $this->payments()->sum('amount_gnf') + $this->settledAmount();
     }
 
     /** Reste à payer = réalisé − payé (zéro tant que la dépense n'est pas validée). */

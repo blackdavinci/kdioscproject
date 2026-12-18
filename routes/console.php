@@ -20,3 +20,5 @@ Schedule::command('budget:alert')->dailyAt('06:30');
 
 // Rappels avant expiration des documents institutionnels (CDC v2.5 §6.1).
 Schedule::command('documents:remind')->dailyAt('07:15');
+// Relance des avances non justifiées dans le délai (CDC v2.5 §6.6).
+Schedule::command('advances:remind')->dailyAt('07:20');

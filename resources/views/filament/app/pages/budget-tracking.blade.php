@@ -11,13 +11,32 @@
 
     @php($lines = $this->lines())
     @php($totals = $this->totals())
+    @php($treasury = $this->treasury())
+
+    @if ($treasury !== [])
+        <div class="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            @foreach ([
+                'realise' => ['Réalisé', 'Dépenses validées'],
+                'paye' => ['Payé', 'Paiements + imputations sur avances'],
+                'reste_a_payer' => ['Reste à payer', 'Réalisé − payé'],
+                'avances_a_justifier' => ['Avances à justifier', 'Versé − justifié − remboursé'],
+                'tresorerie_decaissee' => ['Trésorerie décaissée', 'Paiements + avances versées − reliquats remboursés'],
+            ] as $key => [$label, $hint])
+                <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $label }}</p>
+                    <p class="mt-1 text-lg font-semibold text-gray-950 dark:text-white">{{ number_format($treasury[$key], 0, ',', ' ') }}</p>
+                    <p class="mt-1 text-xs text-gray-400">{{ $hint }}</p>
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     <x-filament::section>
         @if ($lines->isEmpty())
             <p class="text-sm text-gray-500 dark:text-gray-400">Aucune ligne budgétaire pour ce projet.</p>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full text-sm [&_td]:px-2 [&_th]:px-2 [&_.text-right]:whitespace-nowrap">
                     <thead>
                         <tr class="text-left text-gray-500 dark:text-gray-400">
                             <th class="py-2">Rubrique</th>
@@ -69,7 +88,7 @@
                     </tfoot>
                 </table>
             </div>
-            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Montants en GNF. Vert : sous le seuil · Orange : seuil atteint · Rouge : dépassement.</p>
+            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Montants en GNF. Vert : sous le seuil · Orange : seuil atteint · Rouge : dépassement. Aucun de ces montants n’est le solde bancaire.</p>
         @endif
     </x-filament::section>
 </x-filament-panels::page>

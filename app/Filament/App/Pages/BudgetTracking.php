@@ -8,6 +8,7 @@ use App\Exports\BudgetStateExport;
 use App\Models\BudgetLine;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\ProjectFinance;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -90,6 +91,21 @@ class BudgetTracking extends Page
             'paid' => (int) $lines->sum(fn (BudgetLine $l): int => $l->paid()),
             'available' => (int) $lines->sum(fn (BudgetLine $l): int => $l->available()),
         ];
+    }
+
+    /**
+     * Situation de trésorerie du projet (définitions uniques du CDC v2.5 §6.6).
+     * Aucun de ces montants n'est un solde bancaire.
+     *
+     * @return array<string, int>
+     */
+    public function treasury(): array
+    {
+        if ($this->projectId === null) {
+            return [];
+        }
+
+        return ProjectFinance::for($this->projectId);
     }
 
     public function export(): ?BinaryFileResponse

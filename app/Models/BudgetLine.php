@@ -77,15 +77,19 @@ class BudgetLine extends Model
             ->sum('amount_gnf');
     }
 
-    /** Payé : paiements constatés sur les dépenses validées de la ligne. */
+    /**
+     * Payé : paiements constatés + imputations sur avances des dépenses validées
+     * de la ligne, chaque flux compté une fois (CDC v2.5 §6.6).
+     */
     public function paid(): int
     {
-        return (int) ExpensePayment::query()
-            ->whereIn('expense_id', $this->expenses()
-                ->where('kind', ExpenseKind::Realisee->value)
-                ->where('status', ExpenseStatus::Validee->value)
-                ->select('id'))
-            ->sum('amount_gnf');
+        $validated = fn () => $this->expenses()
+            ->where('kind', ExpenseKind::Realisee->value)
+            ->where('status', ExpenseStatus::Validee->value)
+            ->select('id');
+
+        return (int) ExpensePayment::query()->whereIn('expense_id', $validated())->sum('amount_gnf')
+            + (int) AdvanceSettlement::query()->whereIn('expense_id', $validated())->sum('amount_gnf');
     }
 
     /** Reste à payer = réalisé − payé. */
