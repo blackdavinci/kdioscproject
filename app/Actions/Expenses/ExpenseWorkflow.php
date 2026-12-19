@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Expenses;
 
 use App\Actions\Advances\AdvanceWorkflow;
+use App\Enums\DirectionPermission;
 use App\Enums\ExpensePaymentMethod;
 use App\Enums\ExpenseStatus;
 use App\Filament\App\Resources\Expenses\ExpenseResource;
@@ -13,6 +14,7 @@ use App\Models\ExpensePayment;
 use App\Models\Organization;
 use App\Models\User;
 use App\Support\Conversion;
+use App\Support\Direction;
 use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -86,7 +88,7 @@ final class ExpenseWorkflow
         }
 
         if (self::isAboveThreshold($expense)) {
-            return $user->hasRole('admin') ? null : 'Au-delà du seuil, seule la direction peut valider cette dépense.';
+            return Direction::can($user, DirectionPermission::ValiderAuDelaSeuil) ? null : 'Au-delà du seuil, seule la direction peut valider cette dépense.';
         }
 
         if ($user->hasAnyRole(['admin', 'responsable_financier'])) {

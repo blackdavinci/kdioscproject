@@ -42,6 +42,8 @@ class ExchangeRateResource extends Resource
 
     protected static ?string $navigationLabel = 'Taux de change';
 
+    protected static ?string $breadcrumb = 'Taux de change';
+
     protected static string|UnitEnum|null $navigationGroup = 'Budget';
 
     protected static ?int $navigationSort = 5;

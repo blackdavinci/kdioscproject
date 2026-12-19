@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\App\Resources\BudgetLines\Schemas;
 
 use App\Models\BudgetLine;
-use App\Models\BudgetLineAllocation;
-use App\Support\Money;
-use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -24,6 +21,7 @@ class BudgetLineInfolist
                 TextEntry::make('label')->label('Libellé de la ligne')->weight('semibold'),
                 TextEntry::make('project.title')->label('Projet'),
                 TextEntry::make('category.name')->label('Rubrique')->placeholder('—'),
+                TextEntry::make('donor.name')->label('Financement')->placeholder('Fonds propres'),
             ]),
             Section::make('Consommation')->columnSpanFull()->columns(4)->schema([
                 TextEntry::make('amount')->label('Budgété')->formatStateUsing(fn (int $state, BudgetLine $record): string => $record->money($state)),
@@ -31,12 +29,6 @@ class BudgetLineInfolist
                 TextEntry::make('available')->label('Reste disponible')->weight('semibold')->state(fn (BudgetLine $record): string => $record->money($record->available()))->color(fn (BudgetLine $record): ?string => $record->isOverspent() ? 'danger' : ($record->isOverThreshold() ? 'warning' : null)),
                 TextEntry::make('rate')->label('Taux de consommation')->badge()->state(fn (BudgetLine $record): string => $record->consumptionRate() === null ? '—' : round($record->consumptionRate() * 100).' %')->color(fn (BudgetLine $record): string => $record->isOverspent() ? 'danger' : ($record->isOverThreshold() ? 'warning' : 'success')),
                 TextEntry::make('threshold_percent')->label('Seuil d’alerte')->suffix(' %'),
-            ]),
-            Section::make('Répartitions par bailleur')->columnSpanFull()->schema([
-                RepeatableEntry::make('allocations')->hiddenLabel()->placeholder('Aucune répartition.')->columns(2)->schema([
-                    TextEntry::make('donor.name')->label('Bailleur'),
-                    TextEntry::make('amount')->label('Montant')->formatStateUsing(fn (int $state, BudgetLineAllocation $record): string => Money::format($state, $record->budgetLine?->currency() ?? 'GNF')),
-                ]),
             ]),
         ]);
     }

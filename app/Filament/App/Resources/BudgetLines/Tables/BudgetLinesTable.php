@@ -17,6 +17,7 @@ class BudgetLinesTable
         return $table
             ->columns([
                 TextColumn::make('category.name')->label('Rubrique')->badge()->placeholder('—'),
+                TextColumn::make('donor.name')->label('Financement')->placeholder('Fonds propres')->toggleable(),
                 TextColumn::make('label')->label('Ligne')->searchable()->wrap(),
                 TextColumn::make('project.title')->label('Projet')->badge(),
                 TextColumn::make('amount')->label('Budget')->formatStateUsing(fn (int $state, BudgetLine $record): string => $record->money($state))->sortable(),

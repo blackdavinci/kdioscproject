@@ -32,6 +32,20 @@
         </div>
     @endif
 
+    @php($version = $this->versionNote())
+    @if ($version !== null)
+        <div @class([
+            'mb-4 rounded-xl px-4 py-3 text-sm ring-1',
+            'bg-success-50 text-success-800 ring-success-600/20 dark:bg-success-500/10 dark:text-success-300' => $version['approved'],
+            'bg-warning-50 text-warning-800 ring-warning-600/20 dark:bg-warning-500/10 dark:text-warning-300' => ! $version['approved'],
+        ])>
+            {{ $version['text'] }}
+            @if ($version['url'])
+                · <a href="{{ $version['url'] }}" class="font-medium underline">Voir les versions</a>
+            @endif
+        </div>
+    @endif
+
     <x-filament::section>
         @if ($lines->isEmpty())
             <p class="text-sm text-gray-500 dark:text-gray-400">Aucune ligne budgétaire pour ce projet.</p>
@@ -42,7 +56,7 @@
                         <tr class="text-left text-gray-500 dark:text-gray-400">
                             <th class="py-2">Rubrique</th>
                             <th>Ligne</th>
-                            <th class="text-right">Budget</th>
+                            <th class="text-right">Approuvé</th>
                             <th class="text-right">Engagé</th>
                             <th class="text-right">Réalisé</th>
                             <th class="text-right">Payé</th>

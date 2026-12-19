@@ -8,12 +8,15 @@ use App\Actions\Invitations\ResendInvitation;
 use App\Actions\Users\ChangeUserRole;
 use App\Actions\Users\DisableUser;
 use App\Actions\Users\ReactivateUser;
+use App\Enums\DirectionPermission;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Exceptions\AdministrationException;
 use App\Models\Invitation;
 use App\Models\User;
+use App\Support\Direction;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -36,6 +39,14 @@ class UsersTable
                     ->label('Rôle')
                     ->badge()
                     ->getStateUsing(fn (User $record): ?UserRole => self::roleOf($record)),
+                TextColumn::make('direction')
+                    ->label('Pouvoirs de direction')
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('—')
+                    ->getStateUsing(fn (User $record): array => $record->hasRole('admin')
+                        ? ['Tous (admin)']
+                        : array_map(fn (string $p): string => DirectionPermission::from($p)->getLabel(), Direction::granted($record))),
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge(),
@@ -87,6 +98,25 @@ class UsersTable
                         } catch (AdministrationException $e) {
                             Notification::make()->danger()->title('Action impossible')->body($e->getMessage())->send();
                         }
+                    }),
+
+                Action::make('direction')
+                    ->label('Pouvoirs de direction')
+                    ->icon('heroicon-o-key')
+                    ->visible(fn (User $record): bool => ! $record->hasRole('admin') && ! $record->hasRole('bailleur'))
+                    ->modalDescription('L’admin détient toujours ces pouvoirs. Accordez-les ici à une autre personne, par exemple le directeur exécutif.')
+                    ->fillForm(fn (User $record): array => ['permissions' => Direction::granted($record)])
+                    ->schema([
+                        CheckboxList::make('permissions')
+                            ->hiddenLabel()
+                            ->options(DirectionPermission::class),
+                    ])
+                    ->action(function (User $record, array $data): void {
+                        Direction::sync($record, array_values(array_map(
+                            fn ($p): string => $p instanceof DirectionPermission ? $p->value : (string) $p,
+                            $data['permissions'] ?? [],
+                        )));
+                        Notification::make()->success()->title('Pouvoirs de direction mis à jour')->send();
                     }),
 
                 Action::make('disable')

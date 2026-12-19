@@ -64,7 +64,7 @@ class BudgetStateExport implements FromArray, WithHeadings, WithTitle
     {
         $cur = $this->currency();
 
-        return ['Rubrique', 'Ligne', "Budget ({$cur})", "Engagé ({$cur})", "Réalisé ({$cur})", "Disponible ({$cur})", 'Consommation'];
+        return ['Rubrique', 'Ligne', "Approuvé ({$cur})", "Engagé ({$cur})", "Réalisé ({$cur})", "Disponible ({$cur})", 'Consommation'];
     }
 
     private function currency(): string

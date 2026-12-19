@@ -161,7 +161,7 @@ class ReportBuilder
             'title' => 'Rapport financier',
             'subtitle' => $projectTitle,
             'meta' => ['Devise' => $currency, 'Lignes' => (string) $lines->count()],
-            'headings' => ['Rubrique', 'Ligne', 'Budget', 'Engagé', 'Réalisé', 'Disponible', 'Conso'],
+            'headings' => ['Rubrique', 'Ligne', 'Approuvé', 'Engagé', 'Réalisé', 'Disponible', 'Conso'],
             'rows' => $rows,
             'filename' => 'rapport-financier-'.$projectCode,
         ];

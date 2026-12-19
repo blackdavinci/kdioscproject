@@ -19,6 +19,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class BudgetLineResource extends Resource
@@ -59,6 +61,24 @@ class BudgetLineResource extends Resource
         $user = Filament::auth()->user();
 
         return $user instanceof User && $user->hasAnyRole(['admin', 'responsable_financier', 'chef_projet']);
+    }
+
+    /** Une ligne d'un budget versionné ne se supprime pas : on met son montant à zéro dans une révision. */
+    public static function getDeleteAuthorizationResponse(Model $record): Response
+    {
+        $response = parent::getDeleteAuthorizationResponse($record);
+
+        if ($response->denied() || ! $record instanceof BudgetLine) {
+            return $response;
+        }
+
+        if ($record->project?->budgetIsVersioned() ?? false) {
+            return Response::deny('Ligne d’un budget versionné : mettez son montant à zéro dans une révision.');
+        }
+
+        return $record->expenses()->exists()
+            ? Response::deny('Des dépenses sont imputées sur cette ligne.')
+            : Response::allow();
     }
 
     public static function getPages(): array

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\DirectionPermission;
 use App\Enums\UserRole;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -22,6 +24,10 @@ class RolesSeeder extends Seeder
 
         foreach (UserRole::cases() as $role) {
             Role::findOrCreate($role->value, 'web');
+        }
+
+        foreach (DirectionPermission::cases() as $permission) {
+            Permission::findOrCreate($permission->value, 'web');
         }
     }
 }

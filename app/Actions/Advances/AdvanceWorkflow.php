@@ -6,6 +6,7 @@ namespace App\Actions\Advances;
 
 use App\Actions\Expenses\ExpenseWorkflow;
 use App\Enums\AdvanceStatus;
+use App\Enums\DirectionPermission;
 use App\Enums\ExpenseKind;
 use App\Enums\ExpensePaymentMethod;
 use App\Enums\ExpenseStatus;
@@ -19,6 +20,7 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\Conversion;
+use App\Support\Direction;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -68,7 +70,7 @@ final class AdvanceWorkflow
         }
 
         if (ExpenseWorkflow::exceedsThreshold($advance->organization_id, $advance->amount_requested, $advance->currency, $advance->created_at)) {
-            return $user->hasRole('admin') ? null : 'Au-delà du seuil, seule la direction peut valider cette avance.';
+            return Direction::can($user, DirectionPermission::ValiderAuDelaSeuil) ? null : 'Au-delà du seuil, seule la direction peut valider cette avance.';
         }
 
         if (self::isFinance($user)) {

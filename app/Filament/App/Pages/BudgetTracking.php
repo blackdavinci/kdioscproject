@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\App\Pages;
 
+use App\Actions\Budget\BudgetVersionWorkflow;
 use App\Exports\BudgetStateExport;
+use App\Filament\App\Resources\BudgetVersions\BudgetVersionResource;
 use App\Models\BudgetLine;
+use App\Models\BudgetVersion;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\Money;
@@ -107,6 +110,40 @@ class BudgetTracking extends Page
         }
 
         return ProjectFinance::for($this->projectId);
+    }
+
+    /**
+     * Version du budget en vigueur (RM-12), ou avertissement si le budget
+     * n'est pas encore approuvé.
+     *
+     * @return array{text: string, approved: bool, url: ?string}|null
+     */
+    public function versionNote(): ?array
+    {
+        $project = Project::query()->find($this->projectId);
+
+        if (! $project instanceof Project) {
+            return null;
+        }
+
+        $url = BudgetVersionResource::canAccess() ? BudgetVersionResource::getUrl('index') : null;
+        $inForce = $project->budgetInForce();
+        $open = BudgetVersionWorkflow::openVersion($project);
+        $pending = $open instanceof BudgetVersion ? ' · '.$open->name().' : '.mb_strtolower($open->status->getLabel()) : '';
+
+        if ($inForce instanceof BudgetVersion) {
+            return [
+                'text' => 'Approuvé = '.$inForce->name().', en vigueur depuis le '.($inForce->approved_at?->format('d/m/Y') ?? '—').$pending,
+                'approved' => true,
+                'url' => $url,
+            ];
+        }
+
+        return [
+            'text' => 'Budget pas encore approuvé : les montants affichés sont ceux en préparation.'.$pending,
+            'approved' => false,
+            'url' => $url,
+        ];
     }
 
     /** Devise du budget du projet choisi. */

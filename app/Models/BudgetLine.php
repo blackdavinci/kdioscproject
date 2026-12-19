@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property int $amount
  * @property int $threshold_percent
  * @property Carbon|null $alert_notified_at
+ * @property int $alert_level Dernier palier d'alerte notifié : 0, 1 (seuil) ou 2 (100 %).
  */
 class BudgetLine extends Model
 {
@@ -58,6 +59,7 @@ class BudgetLine extends Model
             'amount' => 'integer',
             'threshold_percent' => 'integer',
             'alert_notified_at' => 'datetime',
+            'alert_level' => 'integer',
         ];
     }
 
@@ -139,10 +141,15 @@ class BudgetLine extends Model
         return $this->belongsTo(BudgetCategory::class, 'budget_category_id');
     }
 
-    /** @return HasMany<BudgetLineAllocation, $this> */
-    public function allocations(): HasMany
+    /**
+     * Financement de la ligne (RM-19) : un bailleur du projet, ou aucun
+     * (fonds propres).
+     *
+     * @return BelongsTo<Donor, $this>
+     */
+    public function donor(): BelongsTo
     {
-        return $this->hasMany(BudgetLineAllocation::class);
+        return $this->belongsTo(Donor::class);
     }
 
     /** @return HasMany<Expense, $this> */

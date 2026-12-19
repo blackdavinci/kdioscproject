@@ -91,6 +91,27 @@ class Project extends Model
         return $this->hasMany(ProjectZone::class);
     }
 
+    /** @return HasMany<BudgetVersion, $this> */
+    public function budgetVersions(): HasMany
+    {
+        return $this->hasMany(BudgetVersion::class);
+    }
+
+    /** Version du budget en vigueur (approuvée la plus récente), ou null. */
+    public function budgetInForce(): ?BudgetVersion
+    {
+        return $this->budgetVersions()->where('status', 'en_vigueur')->first();
+    }
+
+    /**
+     * Dès qu'une version existe, les montants des lignes ne changent plus que
+     * par une version approuvée (RM-12).
+     */
+    public function budgetIsVersioned(): bool
+    {
+        return $this->budgetVersions()->exists();
+    }
+
     /** @return HasMany<ProjectDonor, $this> */
     public function donors(): HasMany
     {

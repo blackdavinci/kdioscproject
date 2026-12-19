@@ -13,9 +13,10 @@ use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Alerte budgétaire proactive (RGD-06, complète RGB-07) : notifie le responsable
- * financier et l'admin de chaque organisation lorsqu'une ligne franchit son seuil.
- * Anti-doublon via `alert_notified_at` (réinitialisé quand la ligne repasse sous
- * le seuil). S'exécute hors contexte tenant.
+ * financier et l'admin de chaque organisation à deux paliers : le seuil de la
+ * ligne (80 % par défaut), puis 100 % (CDC v2.5 §6.6). `alert_level` retient le
+ * dernier palier notifié (réarmé quand la ligne redescend). S'exécute hors
+ * contexte tenant.
  */
 class AlertBudgetThresholds
 {
@@ -26,35 +27,44 @@ class AlertBudgetThresholds
         BudgetLine::query()->with('project')->chunkById(200, function (Collection $lines) use (&$notified): void {
             foreach ($lines as $line) {
                 /** @var BudgetLine $line */
-                if (! $line->isOverThreshold()) {
-                    // Repassée sous le seuil : on réarme l'alerte.
-                    if ($line->alert_notified_at !== null) {
-                        $line->forceFill(['alert_notified_at' => null])->save();
-                    }
+                $level = self::level($line);
 
-                    continue;
+                // Palier franchi vers le haut : on prévient. Vers le bas : on
+                // réarme, pour prévenir à nouveau au prochain franchissement.
+                if ($level > $line->alert_level) {
+                    $notified += $this->notifyLine($line, $level);
+                    $line->forceFill(['alert_level' => $level, 'alert_notified_at' => now()])->save();
+                } elseif ($level < $line->alert_level) {
+                    $line->forceFill(['alert_level' => $level, 'alert_notified_at' => $level === 0 ? null : $line->alert_notified_at])->save();
                 }
-
-                if ($line->alert_notified_at !== null) {
-                    continue; // déjà notifiée pour ce franchissement
-                }
-
-                $notified += $this->notifyLine($line);
-                $line->forceFill(['alert_notified_at' => now()])->save();
             }
         });
 
         return $notified;
     }
 
-    private function notifyLine(BudgetLine $line): int
+    /** 0 sous le seuil, 1 seuil de la ligne atteint, 2 budget de la ligne épuisé (100 %). */
+    public static function level(BudgetLine $line): int
+    {
+        $rate = $line->consumptionRate();
+
+        return match (true) {
+            $rate !== null && $rate >= 1 => 2,
+            $line->isOverThreshold() => 1,
+            default => 0,
+        };
+    }
+
+    private function notifyLine(BudgetLine $line, int $level): int
     {
         $rate = $line->consumptionRate();
         $percent = $rate !== null ? round($rate * 100) : 0;
         $projectTitle = (string) data_get($line, 'project.title', '—');
-        $message = $line->isOverspent()
-            ? "Dépassement de budget sur « {$line->label} » ({$projectTitle}) : {$percent} %."
-            : "Seuil d'alerte atteint sur « {$line->label} » ({$projectTitle}) : {$percent} %.";
+        $message = match (true) {
+            $line->isOverspent() => "Dépassement de budget sur « {$line->label} » ({$projectTitle}) : {$percent} %.",
+            $level === 2 => "Budget épuisé sur « {$line->label} » ({$projectTitle}) : 100 %.",
+            default => "Seuil d'alerte atteint sur « {$line->label} » ({$projectTitle}) : {$percent} %.",
+        };
 
         app(PermissionRegistrar::class)->setPermissionsTeamId($line->organization_id);
 
